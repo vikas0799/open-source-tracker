@@ -197,7 +197,13 @@ npm run build
 2. **Search Rate Limits**:
    - The Search API has dedicated rate limits (30 requests/min for authenticated tokens, 10 requests/min unauthenticated).
    - *Mitigation*: OpenTrack's `GitHubClient` intercepts `x-ratelimit-remaining` and `x-ratelimit-reset` headers, pausing and backing off exponentially.
-3. **Private Repositories**:
+3. **Commit and Line Counts**:
+   - Search results omit commits, additions, deletions and branches.
+   - *Mitigation*: Each sync fetches them through GitHub's GraphQL API, 50 pull requests per request, and fills in stored records that still lack them. This requires `GITHUB_TOKEN`. Without it, the student page shows a dash.
+4. **Deleted, Private and Renamed Repositories**:
+   - Renamed and transferred repositories are followed to their new address.
+   - An open PR whose repository is no longer accessible keeps its last known status and does not hold back the student's sync.
+5. **Private Repositories**:
    - Global public search can only discover public repositories. If students contribute to private organization repositories, the teacher must supply a GitHub token with appropriate read permissions for that organization.
 
 ---

@@ -8,11 +8,22 @@ from app.core.config import settings
 
 logger = logging.getLogger("opentrack.github")
 
+_COUNTS_QUERY = """query($ids: [ID!]!) {
+  nodes(ids: $ids) {
+    ... on PullRequest {
+      additions deletions changedFiles baseRefName headRefName
+      commits { totalCount }
+      mergedBy { login }
+    }
+  }
+}"""
+
 
 @lru_cache(maxsize=1)
 def _http_client():
     # HTTPX pools connections across worker requests. Auth is passed per request.
-    return httpx.Client(timeout=30.0, limits=httpx.Limits(max_connections=8, max_keepalive_connections=4))
+    # GitHub redirects renamed and transferred repositories to their new address.
+    return httpx.Client(timeout=30.0, follow_redirects=True, limits=httpx.Limits(max_connections=8, max_keepalive_connections=4))
 
 
 class GitHubApiError(Exception):
@@ -68,14 +79,16 @@ class GitHubClient:
             headers["Authorization"] = f"Bearer {self.token}"
         return headers
 
-    def _request(self, method: str, path: str, params: Optional[Dict[str, Any]] = None, *, timeout=30.0) -> Dict[str, Any]:
+    def _request(self, method: str, path: str, params: Optional[Dict[str, Any]] = None, *, timeout=30.0,
+                 json: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         url = f"{self.base_url}{path}" if path.startswith("/") else f"{self.base_url}/{path}"
         headers = self._get_headers()
         backoff = self.retry_backoff
+        body = {} if json is None else {"json": json}
 
         for attempt in range(1, self.max_retries + 1):
             try:
-                response = _http_client().request(method, url, headers=headers, params=params, timeout=timeout)
+                response = _http_client().request(method, url, headers=headers, params=params, timeout=timeout, **body)
                 # Check rate limits in headers
                 rate_limit_remaining = response.headers.get("x-ratelimit-remaining")
                 rate_limit_reset = response.headers.get("x-ratelimit-reset")
@@ -164,6 +177,30 @@ class GitHubClient:
         Endpoint: GET /repos/{owner}/{repo}/pulls/{pull_number}
         """
         return self._request("GET", f"/repos/{owner}/{repo}/pulls/{pull_number}")
+
+    def get_pull_request_counts(self, node_ids: List[str]) -> Dict[str, Dict[str, Any]]:
+        """
+        Fetch the columns that search results omit, for up to 100 pull requests in one request.
+        Returns them by node ID, without the pull requests this token cannot see.
+        Endpoint: POST /graphql (requires a token)
+        """
+        result = self._request("POST", "/graphql", json={"query": _COUNTS_QUERY, "variables": {"ids": node_ids}})
+        nodes = (result.get("data") or {}).get("nodes")
+        if nodes is None:
+            raise GitHubApiError("GitHub returned no pull request counts.")
+        # Results keep the requested order, with null for unavailable pull requests.
+        return {
+            node_id: {
+                "commits": pr["commits"]["totalCount"],
+                "additions": pr["additions"],
+                "deletions": pr["deletions"],
+                "changed_files": pr["changedFiles"],
+                "merged_by": (pr["mergedBy"] or {}).get("login"),
+                "base_branch": pr["baseRefName"][:150],
+                "head_branch": pr["headRefName"][:150],
+            }
+            for node_id, pr in zip(node_ids, nodes) if pr
+        }
 
     def build_query(
         self,

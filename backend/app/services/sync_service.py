@@ -2,7 +2,7 @@ import datetime
 import logging
 import threading
 from typing import Dict, Any, List, Optional
-from sqlalchemy import tuple_
+from sqlalchemy import select, tuple_
 from sqlalchemy.orm import Session
 from app.services.dashboard_cache import invalidate_dashboard
 
@@ -19,6 +19,9 @@ logger = logging.getLogger("opentrack.sync")
 # In-memory synchronization lock set to prevent overlapping syncs for the same student
 _active_sync_locks: set[int] = set()
 _lock_mutex = threading.Lock()
+
+# Deleted, private or blocked. Retrying cannot help.
+_UNAVAILABLE = (403, 404, 410, 451)
 
 
 class StudentAlreadySyncingError(Exception):
@@ -82,6 +85,9 @@ class SyncService:
             open_prs = self.db.query(
                 PullRequest.repository_owner, PullRequest.repository_name, PullRequest.pr_number,
             ).filter(PullRequest.student_id == student_id, PullRequest.status == "OPEN").all()
+        # Every pull request has a base branch, so a missing one means its counts were never fetched.
+        uncounted = list(self.db.scalars(select(PullRequest.github_node_id).where(
+            PullRequest.student_id == student_id, PullRequest.base_branch.is_(None))))
         sync_log = SyncLog(student_id=student_id, status="IN_PROGRESS")
         self.db.add(sync_log)
         self.db.flush()
@@ -145,11 +151,17 @@ class SyncService:
                         raise
                     except Exception as exc:
                         logger.warning("PR unavailable %s/%s#%d: %s", owner, repo, number, exc)
-                        is_complete = False
+                        # Keep the last known state of a stored PR that is gone for good.
+                        # Marking the sync incomplete would repeat it on every run.
+                        if item is not None or getattr(exc, "status_code", None) not in _UNAVAILABLE:
+                            is_complete = False
                         continue
                 payloads.append((payload, process_pull_request_payload(payload, student_id, username)))
 
-            new_count, updated_count = self._save_prs(payloads)
+            summaries = [payload["node_id"] for payload, _ in payloads if "base" not in payload]
+            counts = self._fetch_counts(list(dict.fromkeys(summaries + uncounted)))
+            new_count, updated_count = self._save_prs(payloads, counts)
+            self._backfill_counts([node for node in uncounted if node in counts], counts)
             sync_log.discovered_count = len(dedup_targets)
             sync_log.is_complete = is_complete
 
@@ -188,7 +200,33 @@ class SyncService:
             logger.error("Synchronization failed for student %s: %s", username, e, exc_info=True)
             raise
 
-    def _save_prs(self, payloads):
+    def _fetch_counts(self, node_ids):
+        """Best effort. The sync still succeeds without counts, and the next one fills the gaps."""
+        counts = {}
+        if not self.github_client.token:
+            return counts
+        failures = 0
+        for offset in range(0, len(node_ids), 50):
+            try:
+                counts.update(self.github_client.get_pull_request_counts(node_ids[offset:offset+50]))
+            except GitHubRateLimitError as exc:
+                logger.warning("PR counts deferred: %s", exc)
+                break
+            except Exception as exc:
+                logger.warning("PR counts unavailable: %s", exc)
+                failures += 1
+                if failures == 3:
+                    break
+        return counts
+
+    def _backfill_counts(self, node_ids, counts):
+        """Complete stored pull requests that this sync did not otherwise touch."""
+        for offset in range(0, len(node_ids), 250):
+            for pr in self.db.query(PullRequest).filter(PullRequest.github_node_id.in_(node_ids[offset:offset+250])):
+                for name, value in counts[pr.github_node_id].items():
+                    setattr(pr, name, value)
+
+    def _save_prs(self, payloads, counts):
         """Fetch identity matches in chunks and let the ORM batch writes at commit."""
         new = updated = 0
         detail_keys = {"base_branch": "base", "head_branch": "head", "merged_by": "merged_by",
@@ -205,6 +243,8 @@ class SyncService:
             by_node = {pr.github_node_id: pr for pr in existing}
             by_pair = {(pr.repository_full_name, pr.pr_number): pr for pr in existing}
             for payload, row in batch:
+                known = counts.get(row["github_node_id"], {})
+                row.update(known)
                 pair = row["repository_full_name"], row["pr_number"]
                 pr = by_node.get(row["github_node_id"]) or by_pair.get(pair)
                 if pr is None:
@@ -213,7 +253,7 @@ class SyncService:
                     continue
                 for name, value in row.items():
                     # GitHub search omits detail-only fields. Preserve known values, including real zeroes.
-                    if name in detail_keys and detail_keys[name] not in payload:
+                    if name in detail_keys and name not in known and detail_keys[name] not in payload:
                         continue
                     setattr(pr, name, value)
                 updated += 1

@@ -428,7 +428,7 @@ export const StudentDetailPage: React.FC<StudentDetailPageProps> = ({ studentId,
                 <th className="py-3.5 px-4">Repository</th>
                 <th className="py-3.5 px-4">Status</th>
                 <th className="py-3.5 px-4">Code Delta</th>
-                <th className="py-3.5 px-4">Created (UTC/IST)</th>
+                <th className="py-3.5 px-4">Created</th>
                 <th className="py-3.5 px-4">Merged / Closed</th>
               </tr>
             </thead>
@@ -460,7 +460,8 @@ export const StudentDetailPage: React.FC<StudentDetailPageProps> = ({ studentId,
                         <ExternalLink className="w-3.5 h-3.5 shrink-0 text-slate-400" />
                       </a>
                       <div className="text-xs text-slate-500 font-mono mt-0.5">
-                        #{pr.pr_number} • {pr.commits} {pr.commits === 1 ? 'commit' : 'commits'}
+                        #{pr.pr_number}
+                        {pr.base_branch && ` • ${pr.commits} ${pr.commits === 1 ? 'commit' : 'commits'}`}
                         {pr.merged_by && ` • Merged by ${pr.merged_by}`}
                       </div>
                     </td>
@@ -471,8 +472,13 @@ export const StudentDetailPage: React.FC<StudentDetailPageProps> = ({ studentId,
                       <StatusBadge status={pr.status} size="sm" />
                     </td>
                     <td className="py-3.5 px-4 font-mono text-xs">
-                      <span className="text-emerald-700 font-bold">+{pr.additions}</span>{' '}
-                      <span className="text-rose-700 font-bold">-{pr.deletions}</span>
+                      {/* A missing base branch means GitHub has not returned the counts yet. */}
+                      {pr.base_branch ? (
+                        <>
+                          <span className="text-emerald-700 font-bold">+{pr.additions}</span>{' '}
+                          <span className="text-rose-700 font-bold">-{pr.deletions}</span>
+                        </>
+                      ) : <span title="Not available from GitHub yet">—</span>}
                     </td>
                     <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap text-xs font-medium">
                       {new Date(pr.created_at_github).toLocaleDateString()}
