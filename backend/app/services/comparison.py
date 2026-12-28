@@ -5,6 +5,7 @@ from pathlib import Path
 
 from sqlalchemy import func, select
 
+from app.database.session import utc_iso
 from app.models.pull_request import PullRequest as PR
 from app.models.repository_stats import RepositoryStats
 from app.models.student import Student
@@ -64,7 +65,7 @@ def comparison(students, base, ids, window):
         s = profiles[sid]
         people[sid] = {
             "id": sid, "username": s.github_username, "name": s.display_name or s.github_username,
-            "synced_at": s.last_synced_at.isoformat() + "Z" if s.last_synced_at else None,
+            "synced_at": utc_iso(s.last_synced_at),
             "total": 0, "merged": 0, "open": 0, "closed": 0, "repositories": 0, "owners": 0,
             "external_merged": 0, "external_closed": 0, "examples": [], "missing_stars": 0,
         }

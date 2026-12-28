@@ -1,6 +1,7 @@
 from pydantic import BaseModel, ConfigDict
 from typing import Optional
-from datetime import datetime
+
+from app.schemas.common import UtcDatetime
 
 
 class SyncTriggerResponse(BaseModel):
@@ -17,8 +18,8 @@ class SyncLogResponse(BaseModel):
     id: int
     student_id: Optional[int]
     scope_id: Optional[int]
-    started_at: datetime
-    finished_at: Optional[datetime]
+    started_at: UtcDatetime
+    finished_at: Optional[UtcDatetime]
     status: str
     discovered_count: int
     new_pr_count: int

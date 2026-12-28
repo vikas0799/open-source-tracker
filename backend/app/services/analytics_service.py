@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func, desc, case, select
 
 from app.core.config import settings
+from app.database.session import utc_iso
 from app.models.student import Student
 from app.models.pull_request import PullRequest
 from app.models.sync_log import SyncLog
@@ -179,7 +180,7 @@ class AnalyticsService:
             "total_additions": row.additions or 0,
             "total_deletions": row.deletions or 0,
             "total_changed_files": row.files or 0,
-            "last_synced_at": row.last_sync.isoformat() if row.last_sync else None,
+            "last_synced_at": utc_iso(row.last_sync),
         }
 
     def _active_prs(self, *columns):
@@ -231,7 +232,7 @@ class AnalyticsService:
             "open_prs": opened or 0, "closed_unmerged_prs": closed or 0,
             "merge_percentage": round(100 * m / n, 1) if n else 0.0,
             "prs_today": today_count or 0,
-            "last_synced_at": student.last_synced_at.isoformat() if student.last_synced_at else None,
+            "last_synced_at": utc_iso(student.last_synced_at),
         } for student, n, m, opened, closed, today_count in rows]
 
     def _local_bucket(self, unit, tz):
@@ -499,8 +500,8 @@ class AnalyticsService:
         )
 
         sync_info = {
-            "last_successful_sync": student.last_synced_at.isoformat() if student.last_synced_at else None,
-            "last_attempted_sync": latest_log.started_at.isoformat() if latest_log else None,
+            "last_successful_sync": utc_iso(student.last_synced_at),
+            "last_attempted_sync": utc_iso(latest_log.started_at) if latest_log else None,
             "status": latest_log.status if latest_log else "NEVER_SYNCED",
             "total_stored": total_stored_all_time,
             "new_prs": latest_log.new_pr_count if latest_log else 0,
@@ -515,7 +516,7 @@ class AnalyticsService:
             "display_name": student.display_name,
             "profile_url": student.profile_url,
             "is_active": student.is_active,
-            "last_synced_at": student.last_synced_at.isoformat() if student.last_synced_at else None,
+            "last_synced_at": utc_iso(student.last_synced_at),
             "total_prs": total,
             "merged_prs": merged,
             "open_prs": open_count,

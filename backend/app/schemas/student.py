@@ -1,7 +1,8 @@
 from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional, List
-from datetime import datetime
 import math
+
+from app.schemas.common import UtcDatetime
 
 
 class StudentBase(BaseModel):
@@ -27,9 +28,9 @@ class StudentResponse(BaseModel):
     display_name: Optional[str]
     profile_url: str
     is_active: bool
-    created_at: datetime
-    updated_at: datetime
-    last_synced_at: Optional[datetime]
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+    last_synced_at: Optional[UtcDatetime]
     sync_job_id: Optional[int] = None
 
     # Computed metrics

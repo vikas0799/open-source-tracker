@@ -1,6 +1,7 @@
 from pydantic import BaseModel, ConfigDict
 from typing import Optional
-from datetime import datetime
+
+from app.schemas.common import UtcDatetime
 
 
 class PullRequestResponse(BaseModel):
@@ -21,10 +22,10 @@ class PullRequestResponse(BaseModel):
     status: str
     is_draft: bool
     author_username: str
-    created_at_github: datetime
-    updated_at_github: Optional[datetime]
-    closed_at: Optional[datetime]
-    merged_at: Optional[datetime]
+    created_at_github: UtcDatetime
+    updated_at_github: Optional[UtcDatetime]
+    closed_at: Optional[UtcDatetime]
+    merged_at: Optional[UtcDatetime]
     merged_by: Optional[str]
     base_branch: Optional[str]
     head_branch: Optional[str]
@@ -34,4 +35,4 @@ class PullRequestResponse(BaseModel):
     changed_files: int
     comments: int
     review_comments: int
-    last_checked_at: datetime
+    last_checked_at: UtcDatetime

@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional
-from datetime import datetime
+
+from app.schemas.common import UtcDatetime
 
 
 class ScopeBase(BaseModel):
@@ -28,4 +29,4 @@ class ScopeResponse(BaseModel):
     display_name: Optional[str]
     url: Optional[str]
     is_active: bool
-    created_at: datetime
+    created_at: UtcDatetime

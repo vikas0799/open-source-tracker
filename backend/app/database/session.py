@@ -41,6 +41,11 @@ def utcnow():
     return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
 
 
+def utc_iso(value):
+    """Format a stored timestamp for the API. Without the Z, browsers read it as local time."""
+    return value.isoformat() + "Z" if value else None
+
+
 def get_db():
     """Dependency that provides an active database session and ensures cleanup."""
     db: Session = SessionLocal()
