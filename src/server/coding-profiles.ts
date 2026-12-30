@@ -167,11 +167,13 @@ export const refreshProfiles = (deadline: number) => Promise.all([
   exclusively('leetcode', deadline, refreshLeetCode), exclusively('codeforces', deadline, refreshCodeforces),
 ]);
 
-/** Starts a refresh after the response if any result is outdated. */
+/** Starts a refresh after the response if any result or question count is outdated. */
 export async function refreshIfStale(startedAt: number) {
   const [row] = await db.query(
     `SELECT EXISTS (SELECT 1 FROM class_members
-       WHERE ${stale('codeforces')} OR ${stale('leetcode')} OR codeforces_found AND codeforces_recount) AS stale`, limits());
+       WHERE ${stale('codeforces')} OR ${stale('leetcode')} OR codeforces_found AND codeforces_recount
+         OR (SELECT count(*) FROM feeds WHERE name IN ('leetcode-questions', 'codeforces-questions') AND next_check_at > $3) < 2) AS stale`,
+    [...limits(), now()]);
   if (!row.stale) return;
   after(async () => {
     try {

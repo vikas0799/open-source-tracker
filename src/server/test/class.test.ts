@@ -3,7 +3,7 @@ import * as member from '@/app/api/class/[id]/route';
 import * as classList from '@/app/api/class/route';
 import { refreshProfiles } from '../coding-profiles';
 import { db, now } from '../db';
-import { call, reset } from './helpers';
+import { background, call, reset, runBackground } from './helpers';
 
 // The pauses between requests would only slow the tests down.
 vi.mock('../github', async original => ({ ...await original<object>(), sleep: async () => undefined }));
@@ -151,6 +151,17 @@ it('counts the questions on each site once a day, and carries on when that fails
   vi.mocked(fetch).mockImplementation(working);
   await refresh();
   expect((await list()).questions.codeforces).toEqual({ total: 7 });
+});
+
+it('counts the questions even when every result is still fresh', async () => {
+  leetcode = { asha: [5, 3, 1] };
+  await save({ leetcode: 'asha' });
+  await runBackground();
+  await db.query('DELETE FROM feeds');
+  expect((await list()).questions.leetcode).toBeNull();
+  await runBackground();
+  expect((await list()).questions).toEqual({ leetcode: { easy: 4, medium: 3, hard: 2 }, codeforces: { total: 7 } });
+  expect(background).toHaveLength(0);
 });
 
 it('never asks a site twice at the same time', async () => {
