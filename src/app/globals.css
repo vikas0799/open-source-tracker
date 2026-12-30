@@ -43,7 +43,7 @@ button:disabled { cursor: default; }
 .nav-menu > p { display: none; }
 .nav-menu a { flex-direction: column; align-items: flex-start; gap: 1px; padding: 10px 12px; color: var(--ink); }
 .nav-menu small { font-size: 13px; font-weight: 450; color: var(--muted); white-space: normal; }
-.nav .sign-out { margin-left: auto; }
+.nav .nav-action { margin-left: auto; }
 .nav-toggle { display: none; align-items: center; gap: 7px; min-height: 42px; padding: 0 14px; border-radius: 10px; background: #edf3ff; color: #1a45bd; font-size: 14px; font-weight: 620; }
 @media (max-width: 959px) {
   .nav-toggle { display: inline-flex; }
@@ -56,15 +56,6 @@ button:disabled { cursor: default; }
   .nav-menu a { padding: 11px 13px; }
   .nav-menu small { display: none; }
 }
-.sign-in { max-width: 410px; margin: 7vh auto 0; text-align: center; }
-.sign-in > svg { width: 44px; height: 44px; margin: 0 auto 14px; padding: 11px; border-radius: 13px; background: #e4edff; color: var(--blue); }
-.sign-in h2 { font-size: 22px; font-weight: 670; letter-spacing: -.035em; }
-.sign-in p { margin: 7px 0 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.sign-in label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; text-align: left; }
-.sign-in input { width: 100%; padding: 10px 13px; border: 1px solid #8a9bb8; border-radius: 9px; background: #fff; font-size: 16px; }
-.sign-in input[aria-invalid=true] { border-color: #be123c; }
-.sign-in p[role=alert] { margin: 8px 0 0; color: #be123c; font-size: 13px; text-align: left; }
-.sign-in form > button { width: 100%; margin-top: 16px; }
 .primary-action { background: var(--blue); color: white; font-weight: 600; box-shadow: inset 0 1px #ffffff40, 0 2px 0 #163a9f; }
 .primary-action:hover { background: #1b45be; }
 .primary-action:active { transform: translateY(1px); box-shadow: none; }

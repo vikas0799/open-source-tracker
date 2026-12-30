@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { api, invalidateApiCache } from '../services/api';
+import { canEdit } from '../services/editing';
 import type { SyncJobs } from '../services/useSyncJobs';
 import { Student } from '../types';
 import { AddStudentModal } from '../components/AddStudentModal';
@@ -198,13 +199,15 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({ onSelectStudent, syn
           </p>
         </div>
 
-        <button
-          onClick={() => setIsAddModalOpen(true)}
-          className="primary-action inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm rounded-xl transition-colors"
-        >
-          <UserPlus className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.2} />
-          <span>Add Student</span>
-        </button>
+        {canEdit() && (
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            className="primary-action inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm rounded-xl transition-colors"
+          >
+            <UserPlus className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.2} />
+            <span>Add Student</span>
+          </button>
+        )}
       </div>
 
       {statusMessage && (
@@ -258,7 +261,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({ onSelectStudent, syn
                 <th className="py-3.5 px-4 text-center">Unmerged</th>
                 <th className="py-3.5 px-4">Merge Ratio</th>
                 <th className="py-3.5 px-4">Last Synced</th>
-                <th className="py-3.5 px-4 text-right">Actions</th>
+                <th className="py-3.5 px-4 text-right">{canEdit() ? 'Actions' : <span className="sr-only">Open</span>}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm text-slate-800">
@@ -271,7 +274,7 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({ onSelectStudent, syn
               ) : students.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-12 text-center text-slate-400">
-                    {searchQuery.trim() ? 'No matching students. Try a different name or username.' : 'Add a student to start tracking contributions.'}
+                    {searchQuery.trim() ? 'No matching students. Try a different name or username.' : canEdit() ? 'Add a student to start tracking contributions.' : 'There are no students yet.'}
                   </td>
                 </tr>
               ) : (
@@ -363,23 +366,27 @@ export const StudentsPage: React.FC<StudentsPageProps> = ({ onSelectStudent, syn
                       {/* Actions */}
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            onClick={(e) => handleSyncStudent(e, student.id)}
-                            disabled={isSyncing}
-                            className={`p-1.5 rounded-lg border text-slate-600 hover:bg-slate-100 transition-colors ${
-                              isSyncing ? 'animate-spin text-blue-600 border-blue-200' : 'border-slate-200'
-                            }`}
-                            aria-label={`Sync ${student.github_username}`} title="Sync PRs now"
-                          >
-                            <RefreshCw className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={(e) => handleDeleteStudent(e, student.id, student.display_name || student.github_username)}
-                            className="p-1.5 rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:text-rose-700 hover:bg-rose-100 hover:border-rose-300 transition-colors shadow-2xs"
-                            aria-label={`Delete ${student.github_username} permanently`} title="Delete student permanently"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {canEdit() && (
+                            <>
+                              <button
+                                onClick={(e) => handleSyncStudent(e, student.id)}
+                                disabled={isSyncing}
+                                className={`p-1.5 rounded-lg border text-slate-600 hover:bg-slate-100 transition-colors ${
+                                  isSyncing ? 'animate-spin text-blue-600 border-blue-200' : 'border-slate-200'
+                                }`}
+                                aria-label={`Sync ${student.github_username}`} title="Sync PRs now"
+                              >
+                                <RefreshCw className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={(e) => handleDeleteStudent(e, student.id, student.display_name || student.github_username)}
+                                className="p-1.5 rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:text-rose-700 hover:bg-rose-100 hover:border-rose-300 transition-colors shadow-2xs"
+                                aria-label={`Delete ${student.github_username} permanently`} title="Delete student permanently"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
                           <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition-colors" />
                         </div>
                       </td>

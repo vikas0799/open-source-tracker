@@ -8,4 +8,4 @@ export const GET = route(async request => {
   const language = ISSUE_LANGUAGES.find(name => name === requested);
   if (!language) throw new HttpError(422, `language must be one of: ${ISSUE_LANGUAGES.join(', ')}.`);
   return beginnerIssues(language);
-}, 'everyone');
+});

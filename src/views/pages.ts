@@ -3,8 +3,6 @@ export interface PageInfo {
   id: string;
   label: string;
   about?: string;
-  /** Needs the teacher's sign-in. */
-  teacher?: boolean;
 }
 
 /** The navigation bar. An entry with `pages` opens a menu. */
@@ -13,17 +11,17 @@ export const NAVIGATION = [
   {
     label: 'Pull requests',
     pages: [
-      { id: 'overview', label: 'Overview', about: 'Totals, charts and rankings', teacher: true },
-      { id: 'students', label: 'Students', about: 'Pull requests of each student', teacher: true },
+      { id: 'overview', label: 'Overview', about: 'Totals, charts and rankings' },
+      { id: 'students', label: 'Students', about: 'Pull requests of each student' },
     ],
   },
   {
     label: 'Leaderboards',
     pages: [
-      { id: 'coding', label: 'Coding dashboard', about: 'Questions solved on both platforms', teacher: true },
-      { id: 'codeforces', label: 'Codeforces', about: 'Contest rating and solved problems', teacher: true },
-      { id: 'leetcode', label: 'LeetCode', about: 'Easy, medium and hard problems solved', teacher: true },
-      { id: 'portfolios', label: 'Portfolios', about: 'Portfolio sites and coding profiles', teacher: true },
+      { id: 'coding', label: 'Coding dashboard', about: 'Questions solved on both platforms' },
+      { id: 'codeforces', label: 'Codeforces', about: 'Contest rating and solved problems' },
+      { id: 'leetcode', label: 'LeetCode', about: 'Easy, medium and hard problems solved' },
+      { id: 'portfolios', label: 'Portfolios', about: 'Portfolio sites and coding profiles' },
     ],
   },
   {

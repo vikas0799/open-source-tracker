@@ -1,24 +1,21 @@
 import { after, NextResponse } from 'next/server';
+import { carries } from '@/server/access';
 import { refreshProfiles } from '@/server/coding-profiles';
 import { config } from '@/server/config';
 import { now } from '@/server/db';
 import { queryParams, route } from '@/server/http';
 import { HttpError } from '@/server/http-error';
 import { enqueueStudents, hasReadyJobs, runWorker, WORK_MS } from '@/server/queue';
-import { sameSecret } from '@/server/session';
 
 export const maxDuration = 300;
 
 /** Enough for a few hundred students. Whatever is left waits for the next scheduled run. */
 const MAX_RUNS = 8;
 
-const authorized = (header: string | null) =>
-  config.cronSecret !== '' && sameSecret(header ?? '', `Bearer ${config.cronSecret}`);
-
-/** Scheduled by vercel.json, with its own secret instead of a sign-in. Syncs every student who is due, across several runs if one is not enough. */
+/** Scheduled by vercel.json, with its own secret. Syncs every student who is due, across several runs if one is not enough. */
 export const GET = route(async request => {
   const startedAt = Date.now();
-  if (!authorized(request.headers.get('authorization'))) throw new HttpError(401, 'Unauthorized');
+  if (!carries(request, config.cronSecret)) throw new HttpError(401, 'Unauthorized');
   const run = queryParams(request).int('run', 1, MAX_RUNS, 1);
   const queued = run === 1 ? await enqueueStudents({ cutoff: now(-config.syncIntervalMinutes * 60_000) }) : 0;
 
@@ -46,4 +43,4 @@ export const GET = route(async request => {
     }
   });
   return NextResponse.json({ queued, run, status: 'STARTED' }, { status: 202 });
-}, 'everyone');
+});

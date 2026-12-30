@@ -11,8 +11,9 @@ export const config = {
   get githubToken() { return env('GITHUB_TOKEN'); },
   get githubApiUrl() { return (env('GITHUB_API_BASE_URL') || 'https://api.github.com').replace(/\/+$/, ''); },
   get groqApiKey() { return env('GROQ_API_KEY'); },
-  /** Opens the student pages and their API. */
-  get teacherPassword() { return env('TEACHER_PASSWORD'); },
+  /** Where the local copy publishes to, and the secret that both sides share. */
+  get liveUrl() { return env('LIVE_URL'); },
+  get publishKey() { return env('PUBLISH_KEY'); },
   get cronSecret() { return env('CRON_SECRET'); },
   get timezone() { return env('DEFAULT_TIMEZONE') || 'Asia/Kolkata'; },
   /** The scheduled run skips students synced more recently than this. */

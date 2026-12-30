@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { ClassList, ClassMember } from '@/types/class';
-import { db } from './db';
+import { db, type Db } from './db';
 
 const blank = (text: string) => /^(-|\.|#?n\/?a)?$/i.test(text);
 
@@ -40,11 +40,11 @@ const RESULTS = {
 };
 
 /** Adds students, and replaces the details of those already in the same batch with the same UID. */
-export async function saveClass(entries: z.infer<typeof Entry>[]) {
+export async function saveClass(entries: z.infer<typeof Entry>[], tx: Db = db) {
   // Results belong to a username, so a corrected one starts empty.
   const results = Object.entries(RESULTS).flatMap(([site, names]) => names.map(name =>
     `${site}_${name} = CASE WHEN lower(m.${site}) = lower(excluded.${site}) THEN m.${site}_${name} END`));
-  const saved = await db.query(
+  const saved = await tx.query(
     `INSERT INTO class_members AS m (batch, uid, name, campus, github, codeforces, leetcode, portfolio)
      SELECT DISTINCT ON (batch, uid) batch, uid, name, campus, github, codeforces, leetcode, portfolio
      FROM jsonb_to_recordset($1::jsonb) AS r(batch int, uid text, name text, campus text, github text, codeforces text,

@@ -80,7 +80,6 @@ export interface SyncLog {
   discovered_count: number;
   new_pr_count: number;
   updated_pr_count: number;
-  error_message: string | null;
   is_complete: boolean;
 }
 
@@ -163,7 +162,6 @@ export interface SyncInfo {
   new_prs: number;
   updated_prs: number;
   is_complete: boolean;
-  error_message: string | null;
 }
 
 export interface StudentStatistics {

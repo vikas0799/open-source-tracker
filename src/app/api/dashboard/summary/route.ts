@@ -5,4 +5,4 @@ import { queryParams, route } from '@/server/http';
 export const GET = route(async request => {
   const query = queryParams(request);
   return dashboardSummary(query.range(), query.flag('compact', false));
-}, 'everyone');
+});

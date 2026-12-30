@@ -27,4 +27,4 @@ export const POST = route(async request => {
     };
   }
   return { ...await answerReport(plan, studentId ?? undefined), source };
-});
+}, { readsOnly: true });

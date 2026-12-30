@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Download, Pencil, Search } from 'lucide-react';
+import { canEdit } from '../services/editing';
 import type { ClassState } from '../services/useClassList';
 import type { ClassMember } from '../types/class';
 import './class-table.css';
@@ -136,8 +137,8 @@ export function ClassTable({ title, about, state, columns: results, rank, pendin
 
   function save() {
     download(`${title.toLowerCase()}-${batch}.csv`, [
-      [...(rank ? ['Rank'] : []), 'UID', 'Name', 'Batch', ...columns.map(column => column.label)],
-      ...rows.map(student => [...(rank ? [places.get(student.id)] : []), student.uid, student.name, student.batch,
+      [...(rank ? ['Rank'] : []), ...(canEdit() ? ['UID'] : []), 'Name', 'Batch', ...columns.map(column => column.label)],
+      ...rows.map(student => [...(rank ? [places.get(student.id)] : []), ...(canEdit() ? [student.uid] : []), student.name, student.batch,
         ...columns.map(column => column.value(student))]),
     ]);
   }
@@ -156,7 +157,7 @@ export function ClassTable({ title, about, state, columns: results, rank, pendin
         error ? <p role="alert" className="class-note">{error} <button onClick={state.reload}>Try again</button></p>
           : <p role="status" className="class-note">Loading the class…</p>
       ) : !list.students.length ? (
-        <p className="class-note">There are no students yet. Import your class list as described in the README, or add students on the Portfolios page.</p>
+        <p className="class-note">There are no students yet.{canEdit() && ' Import your class list as described in the README, or add students on the Portfolios page.'}</p>
       ) : (
         <>
           {error && <p role="alert" className="class-stale">Could not refresh. These are the last results. <button onClick={state.reload}>Try again</button></p>}
@@ -175,7 +176,7 @@ export function ClassTable({ title, about, state, columns: results, rank, pendin
             </select>
             <label className="class-search">
               <Search aria-hidden />
-              <input type="search" aria-label="Search" placeholder="Name, UID or username" value={query} onChange={event => setQuery(event.target.value)} />
+              <input type="search" aria-label="Search" placeholder={canEdit() ? 'Name, UID or username' : 'Name or username'} value={query} onChange={event => setQuery(event.target.value)} />
             </label>
             <button className="class-download" onClick={save} disabled={!rows.length}><Download aria-hidden /> Download</button>
           </div>

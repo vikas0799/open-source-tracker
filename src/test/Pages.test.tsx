@@ -23,7 +23,6 @@ const lists: Opportunities = {
 beforeEach(() => {
   opportunities = () => Response.json(lists);
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-    if (url === '/api/session') return Response.json({ access: 'signed-out' });
     if (url === '/api/opportunities') return opportunities();
     return Response.json([]);
   }));

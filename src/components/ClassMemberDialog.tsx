@@ -36,7 +36,7 @@ export function ClassMemberDialog({ student, students, onClose, onSaved }: {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
     const batch = student?.batch ?? Number(values.batch);
-    const uid = student?.uid ?? values.uid.trim();
+    const uid = student?.uid ?? values.uid?.trim();
     const taken = !student && students.find(other => other.batch === batch && other.uid === uid);
     if (taken) return setError(`${taken.name} already has UID ${uid} in this batch.`);
     void run(() => api.saveClassMember({ ...values, batch, uid } as ClassEntry));

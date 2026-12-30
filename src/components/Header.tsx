@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { ChevronDown, LogOut, Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { NAVIGATION, pathOf, type PageInfo } from '../views/pages';
 
 interface HeaderProps {
   currentPage: string;
   onSelectPage: (id: string) => void;
-  /** Absent when nobody is signed in. */
-  onSignOut?: () => void;
+  /** Shown after the pages. */
+  children?: ReactNode;
 }
 
-export function Header({ currentPage, onSelectPage, onSignOut }: HeaderProps) {
+export function Header({ currentPage, onSelectPage, children }: HeaderProps) {
   const [group, setGroup] = useState<string | null>(null);
   // Small screens show all entries in one panel.
   const [expanded, setExpanded] = useState(false);
@@ -74,11 +74,7 @@ export function Header({ currentPage, onSelectPage, onSignOut }: HeaderProps) {
               </div>
             );
           })}
-          {onSignOut && (
-            <button className="sign-out" onClick={() => { close(); onSignOut(); }}>
-              <LogOut size={16} aria-hidden /> Sign out
-            </button>
-          )}
+          {children}
         </nav>
       </div>
     </header>

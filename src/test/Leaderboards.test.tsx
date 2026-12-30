@@ -31,7 +31,6 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async (url: string, { method = 'GET', body }: RequestInit) => {
     const path = url.split('?')[0];
     if (method !== 'GET') sent.push({ method, path, body: body && JSON.parse(body as string) });
-    if (path === '/api/session') return Response.json({ access: 'open' });
     if (path === '/api/class') return Response.json(method === 'GET' ? { students, waiting: 0, updated_at: '2026-12-30T09:30:00Z', questions: { leetcode: { easy: 983, medium: 2168, hard: 1006 }, codeforces: { total: 11652 } } } : { saved: 1 });
     return Response.json([]);
   }));

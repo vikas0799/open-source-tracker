@@ -18,7 +18,6 @@ afterEach(() => {
 });
 
 function respond(url: string) {
-  if (url.includes('session')) return Response.json({ access: 'open' });
   if (url.includes('summary')) return Response.json({ total_students: 1024, merged_prs: 0, open_prs: 0, closed_unmerged_prs: 0 });
   if (url.includes('activity')) return Response.json({ timeline: [], top_repositories: [] });
   return Response.json([]);
@@ -26,26 +25,24 @@ function respond(url: string) {
 
 const openOverview = () => fireEvent.click(screen.getByRole('link', { name: 'Overview' }));
 
-it('opens the dashboard directly when no password is set up', async () => {
+it('opens the dashboard directly, without asking for a password', async () => {
   const fetcher = vi.fn(async (url: string, _options: RequestInit) => respond(url));
   vi.stubGlobal('fetch', fetcher);
   render(<React.StrictMode><App /></React.StrictMode>);
   openOverview();
   expect(await screen.findByText('1024')).toBeInTheDocument();
   expect(screen.queryByLabelText('Password')).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
-  // Home and Overview share the totals request. Overview adds two, Home the issue list, and the app the session.
-  expect(fetcher).toHaveBeenCalledTimes(5);
+  // Home and Overview share the totals request. Overview adds two and Home the issue list.
+  expect(fetcher).toHaveBeenCalledTimes(4);
   for (const [url, options] of fetcher.mock.calls) {
-    expect(url).toMatch(/\/api\/(dashboard\/|issues\?|session$)/);
+    expect(url).toMatch(/\/api\/(dashboard\/|issues\?)/);
     expect((options.headers as Headers).has('Authorization')).toBe(false);
   }
 });
 
 it('explains a slow start, then offers a retry that recovers', async () => {
   vi.useFakeTimers();
-  const fetcher = vi.fn((url: string, options: RequestInit) => new Promise<Response>((resolve, reject) => {
-    if (url.includes('session')) resolve(respond(url));
+  const fetcher = vi.fn((_url: string, options: RequestInit) => new Promise<Response>((_resolve, reject) => {
     options.signal?.addEventListener('abort', () => reject(new DOMException('Timeout', 'AbortError')));
   }));
   vi.stubGlobal('fetch', fetcher);

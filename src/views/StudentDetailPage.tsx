@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { SyncJobs } from '../services/useSyncJobs';
 import { api } from '../services/api';
+import { canEdit } from '../services/editing';
 import { StudentStatistics, PullRequest } from '../types';
 import { StatusBadge } from '../components/StatusBadge';
 import { MetricCard } from '../components/MetricCard';
@@ -142,8 +143,7 @@ export const StudentDetailPage: React.FC<StudentDetailPageProps> = ({ studentId,
           <span><span className="hidden sm:inline">Back to </span>{fromOverview ? 'Overview' : 'Students'}</span>
         </button>
 
-        <div className="flex items-center gap-2">
-          {/* Sync Button */}
+        {canEdit() && (
           <button
             onClick={handleSync}
             disabled={isSyncing}
@@ -153,7 +153,7 @@ export const StudentDetailPage: React.FC<StudentDetailPageProps> = ({ studentId,
             <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
             {isSyncing ? 'Syncing...' : 'Sync Now'}
           </button>
-        </div>
+        )}
       </div>
 
       {/* Notification Banner */}

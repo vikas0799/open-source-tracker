@@ -11,7 +11,7 @@ vi.mock('next/server', async original => ({
 vi.mock('../../../data/students.json', () => ({ default: [] }));
 
 beforeEach(() => {
-  for (const name of ['DATABASE_URL', 'POSTGRES_URL', 'GROQ_API_KEY', 'CRON_SECRET', 'TEACHER_PASSWORD', 'DEFAULT_TIMEZONE']) {
+  for (const name of ['DATABASE_URL', 'POSTGRES_URL', 'GROQ_API_KEY', 'CRON_SECRET', 'PUBLISH_KEY', 'LIVE_URL', 'DEFAULT_TIMEZONE']) {
     vi.stubEnv(name, '');
   }
   vi.stubEnv('GITHUB_TOKEN', 'test-token');

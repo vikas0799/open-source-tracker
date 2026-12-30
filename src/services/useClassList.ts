@@ -40,7 +40,6 @@ export function useClassList(active: boolean) {
     list, error, batches, campus, setCampus, setBatch,
     batch: batch ?? batches[0] ?? 'all',
     reload: () => setAttempt(n => n + 1),
-    clear: () => setList(null),
   };
 }
 

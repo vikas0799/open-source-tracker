@@ -3,7 +3,8 @@ export interface ClassMember {
   id: number;
   /** Year of admission. */
   batch: number;
-  uid: string;
+  /** Left out for visitors. */
+  uid?: string;
   name: string;
   campus: string | null;
   github: string | null;
@@ -33,4 +34,4 @@ export interface ClassList {
   questions: { leetcode: { easy: number; medium: number; hard: number } | null; codeforces: { total: number } | null };
 }
 
-export type ClassEntry = Pick<ClassMember, 'batch' | 'uid' | 'name' | 'campus' | 'github' | 'codeforces' | 'leetcode' | 'portfolio'>;
+export type ClassEntry = Pick<ClassMember, 'batch' | 'name' | 'campus' | 'github' | 'codeforces' | 'leetcode' | 'portfolio'> & { uid: string };

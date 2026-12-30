@@ -66,7 +66,6 @@ export function useSyncJobs() {
 
   return {
     start, track, refresh, revision, notice, notify: setNotice, dismiss: () => setNotice(null),
-    stop: () => { setJobs([]); setNotice(null); },
     busy: (studentId: number) => jobs.some(job => job.studentId === studentId),
   };
 }

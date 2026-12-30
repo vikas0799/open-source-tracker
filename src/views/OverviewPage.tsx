@@ -111,7 +111,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({ onSelectStudent, onN
     <div className="overview">
       <section className="overview-banner">
         <BranchScene />
-        <h2>Teacher Overview</h2>
+        <h2>Class overview</h2>
         <p>Contributions from the latest GitHub sync.</p>
         <div className="date-switch" role="group" aria-label="Reporting period">
           {[

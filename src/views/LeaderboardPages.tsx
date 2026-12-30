@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { UserPlus } from 'lucide-react';
 import { ClassMemberDialog } from '../components/ClassMemberDialog';
 import { ClassTable, type Column } from '../components/ClassTable';
+import { canEdit } from '../services/editing';
 import type { ClassState } from '../services/useClassList';
 import type { ClassList, ClassMember } from '../types/class';
 
@@ -141,12 +142,12 @@ export function PortfoliosPage({ state }: { state: ClassState }) {
   return (
     <>
       <ClassTable title="Portfolios" about="Portfolio sites and coding profiles. A dash means the student has not shared one." state={state}
-        columns={PORTFOLIOS} sortedBy="portfolio" onEdit={setEditing}
+        columns={PORTFOLIOS} sortedBy="portfolio" onEdit={canEdit() ? setEditing : undefined}
         totals={students => [
           { label: 'Students', value: students.length }, { label: 'With a portfolio', value: students.filter(student => student.portfolio).length },
           { label: 'Without one', value: students.filter(student => !student.portfolio).length },
         ]}
-        action={state.list && (
+        action={canEdit() && state.list && (
           <button className="primary-action class-add" onClick={() => setEditing('new')}><UserPlus aria-hidden /> Add student</button>
         )} />
       {editing && (

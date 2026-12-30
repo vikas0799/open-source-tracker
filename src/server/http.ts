@@ -1,21 +1,21 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import type { z } from 'zod';
+import { requireEditor } from './access';
 import { HttpError } from './http-error';
-import { requireTeacher } from './session';
 
 const MAX_ID = 2_147_483_647;
 
 /**
- * Wraps a route handler. Returned values become JSON, and errors become `{ detail }`. Every route needs the
- * teacher's sign-in unless it says otherwise.
+ * Wraps a route handler. Returned values become JSON, and errors become `{ detail }`. Everyone may read. Any method
+ * other than GET counts as a change and is refused to visitors, unless the route says it only reads.
  */
 export function route(
   handler: (request: NextRequest, params: Record<string, string>) => Promise<unknown>,
-  audience: 'teacher' | 'everyone' = 'teacher',
+  { readsOnly = false } = {},
 ) {
   return async (request: NextRequest, context: { params: Promise<Record<string, string>> }) => {
     try {
-      if (audience === 'teacher') requireTeacher(request);
+      if (!readsOnly && !['GET', 'HEAD'].includes(request.method)) requireEditor(request);
       const result = await handler(request, await context.params);
       return result instanceof Response ? result : NextResponse.json(result);
     } catch (error) {

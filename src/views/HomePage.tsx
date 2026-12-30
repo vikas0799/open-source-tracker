@@ -14,8 +14,7 @@ const FACT_ICONS = [Laptop, GraduationCap, BookOpen, Cloud];
 export function HomePage({ active, revision, onShowProgress }: {
   active: boolean;
   revision: number;
-  /** Absent for visitors who cannot open the student pages. */
-  onShowProgress?: () => void;
+  onShowProgress: () => void;
 }) {
   const [totals, setTotals] = useState<DashboardCards | null>(null);
 
@@ -44,7 +43,7 @@ export function HomePage({ active, revision, onShowProgress }: {
               <div><dt>Pull requests</dt><dd>{totals.total_prs.toLocaleString('en-US')}</dd></div>
               <div><dt>Merged</dt><dd>{totals.merged_prs.toLocaleString('en-US')}</dd></div>
             </dl>
-            {onShowProgress && <button onClick={onShowProgress}>See class progress <ArrowRight size={16} aria-hidden /></button>}
+            <button onClick={onShowProgress}>See class progress <ArrowRight size={16} aria-hidden /></button>
           </div>
         )}
       </section>

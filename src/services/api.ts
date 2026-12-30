@@ -12,7 +12,7 @@ import {
 import type { ClassEntry, ClassList } from '../types/class';
 import type { BeginnerIssue, IssueLanguage } from '../types/issues';
 import type { Opportunities } from '../types/opportunities';
-import type { Session } from '../types/session';
+import type { Published } from '../types/publish';
 
 const API_BASE = '/api';
 
@@ -23,9 +23,6 @@ export class ApiError extends Error {
     this.status = status;
   }
 }
-
-/** Sent to `window` when the server no longer accepts the sign-in, or the teacher signs out. */
-export const SIGNED_OUT = 'campusmerge:signed-out';
 
 export const SLOW_START_MESSAGE = 'Still loading. The database may be waking up.';
 const CACHE_TTL_MS = 30_000;
@@ -40,14 +37,9 @@ export function invalidateApiCache() {
   pending.clear();
 }
 
-function announceSignOut() {
-  invalidateApiCache();
-  window.dispatchEvent(new Event(SIGNED_OUT));
-}
-
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const isRead = (options.method || 'GET') === 'GET';
-  const cacheable = isRead && !/^\/(sync-|session$|class$)/.test(endpoint);
+  const cacheable = isRead && !/^\/(sync-|class$)/.test(endpoint);
   // A directory search owns its abort signal. Never share a cancellable request.
   const share = isRead && !options.signal;
   const cached = responseCache.get(endpoint);
@@ -98,7 +90,6 @@ async function fetchJson<T>(endpoint: string, options: RequestInit): Promise<T> 
     } catch {
       // ignore
     }
-    if (response.status === 401 && endpoint !== '/session') announceSignOut();
     throw new ApiError(errorMsg, response.status);
   }
 
@@ -127,13 +118,8 @@ export type Comparison = {
 };
 
 export const api = {
-  // Session
-  getSession: () => request<Session>('/session'),
-  signIn: (password: string) => request<Session>('/session', { method: 'POST', body: JSON.stringify({ password }) }),
-  signOut: async () => {
-    await request<Session>('/session', { method: 'DELETE' });
-    announceSignOut();
-  },
+  /** Sends the lists on this computer to the live site. A preview only says what would change there. */
+  publish: (preview = false) => request<Published>(`/publish?preview=${preview}`, { method: 'POST' }),
 
   ask: (question: string, studentId: number | null, previous: string | undefined, signal: AbortSignal) =>
     request<{

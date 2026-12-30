@@ -1,7 +1,7 @@
 import type { Db } from './db';
 
 /** Raise this when adding statements below. Every statement must be safe to run again. */
-const VERSION = 4;
+const VERSION = 5;
 
 // Names match the tables of the earlier Python version, so an existing database keeps working.
 // That version set defaults in application code, so inserts must always provide every NOT NULL column.
@@ -153,7 +153,8 @@ const statements = [
 
   // Shared across instances, unlike a counter in memory.
   'CREATE TABLE IF NOT EXISTS assistant_calls (called_at TIMESTAMP NOT NULL)',
-  'CREATE TABLE IF NOT EXISTS login_attempts (address VARCHAR(100) NOT NULL, attempted_at TIMESTAMP NOT NULL)',
+  // Left over from the time when the site had a password.
+  'DROP TABLE IF EXISTS login_attempts',
 
   `INSERT INTO tracking_scopes (scope_type, scope_value, display_name, is_active, created_at)
     SELECT 'global', '*', 'Global Public GitHub', TRUE, timezone('UTC', now())

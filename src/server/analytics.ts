@@ -237,7 +237,6 @@ export async function studentStatistics(studentId: number, range: DateRange, fil
       new_prs: log?.new_pr_count ?? 0,
       updated_prs: log?.updated_pr_count ?? 0,
       is_complete: log?.is_complete ?? true,
-      error_message: log?.error_message ?? null,
     },
   };
 }

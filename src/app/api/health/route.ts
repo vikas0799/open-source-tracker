@@ -17,4 +17,4 @@ export const GET = route(async () => {
     status: database === 'ok' ? 'ok' : 'degraded', timestamp: new Date().toISOString(), database,
     service: 'CampusMerge API', version: '2.0.0',
   };
-}, 'everyone');
+});

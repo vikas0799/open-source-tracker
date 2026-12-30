@@ -13,7 +13,7 @@ export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
 
 export const reset = () =>
-  db.query('TRUNCATE students, pull_requests, sync_logs, sync_jobs, repository_stats, assistant_calls, login_attempts, roster_imports, class_members, leases, feeds RESTART IDENTITY CASCADE');
+  db.query('TRUNCATE students, pull_requests, sync_logs, sync_jobs, repository_stats, assistant_calls, roster_imports, class_members, leases, feeds RESTART IDENTITY CASCADE');
 
 export async function insert(table: string, row: Row) {
   const names = Object.keys(row);
@@ -101,12 +101,12 @@ export function mockGitHub(github: GitHub = {}) {
 
 type Handler = (request: NextRequest, context: { params: Promise<Record<string, string>> }) => Promise<Response>;
 
-/** Calls a route handler the way Next.js does. */
+/** Calls a route handler the way Next.js does, from a browser on the teacher's computer. */
 export async function call(handler: Handler, path: string, { params = {}, body, ...init }: {
   params?: Record<string, string | number>; body?: unknown; method?: string; headers?: Record<string, string>;
 } = {}) {
-  const request = new NextRequest(`http://campusmerge.test/api${path}`, {
-    ...init, ...(body !== undefined && { method: init.method ?? 'POST', body: JSON.stringify(body) }),
+  const request = new NextRequest(`http://localhost:3000/api${path}`, {
+    ...init, headers: { host: 'localhost:3000', ...init.headers }, ...(body !== undefined && { method: init.method ?? 'POST', body: JSON.stringify(body) }),
   });
   const response = await handler(request, {
     params: Promise.resolve(Object.fromEntries(Object.entries(params).map(([name, value]) => [name, String(value)]))),
