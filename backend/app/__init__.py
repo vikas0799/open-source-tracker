@@ -1,1 +1,0 @@
-"""OpenTrack Backend Application Package."""

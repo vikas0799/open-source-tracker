@@ -1,271 +1,159 @@
-# OpenTrack — GitHub Student Contribution Tracker
+# GitTrack
 
-**OpenTrack** is a web application designed for teachers, professors, and open-source mentors to monitor student pull requests (PRs) across GitHub.
+GitTrack helps teachers and mentors follow their students' GitHub pull requests. It finds every public pull request a student has opened, shows whether it was merged, is still open or was closed, and offers charts, rankings, comparisons and a CSV export.
 
-It provides continuous tracking of open-source contributions, outcome classifications (Merged vs. Open vs. Closed Unmerged), analytics from the most recent synchronization, and CSV reporting across both global public GitHub activity and targeted classroom/course scopes.
+The **Home** tab helps students make their first contribution: a practice terminal, live beginner issues, fixes for common Git mistakes, mentorship programs and answers to common questions.
 
----
+It is one Next.js app: the pages, the API and the background sync all deploy together on Vercel, with a PostgreSQL database.
 
-## 1. Architecture & Design
+## Run it locally
 
-```
-Teacher (Browser)
-       │
-       ▼
-React + Vite Frontend (TypeScript + Tailwind CSS + Recharts)
-       │
-       ▼  (REST API)
-FastAPI Backend (Python 3)
-  ├── Student Management Service (Account validation with GitHub REST)
-  ├── Scope Management (Global public, Organizations, Repositories)
-  ├── GitHub API Client (HTTPX, Rate-limit detection, Exponential backoff)
-  ├── PR Discovery Engine (Search API qualifiers, Pagination, Date-range partitioning)
-  ├── PR Processor & Deduplication (GitHub Node ID, Repo + PR# fallback)
-  ├── Data Synchronization Engine (Idempotent worker, In-flight concurrency locks)
-  └── Analytics & Reporting Engine (Real database aggregation, CSV export)
-       │
-       ▼  (SQLAlchemy 2.x + Alembic Migrations)
-PostgreSQL (SQLite for development)
-```
+You need Node.js 22 or newer.
 
-### Key Technical Characteristics:
-- **Authorship Attribution**: Tracks PRs **authored** by students (using qualifier `is:pr author:USERNAME`). A student gets full credit for authoring a PR regardless of who reviews or merges it.
-- **Strict Outcome Classification**:
-  - `MERGED`: Verified `merged_at IS NOT NULL` from detailed GitHub PR endpoint.
-  - `OPEN`: Current GitHub state is `"open"`.
-  - `CLOSED_UNMERGED`: GitHub state is `"closed"` without merge timestamp.
-  *(A closed PR is never assumed to be merged).*
-- **Dual Tracking Modes**:
-  - **Mode A (Global Public)**: Discovers student activity across all open-source repositories.
-  - **Mode B (Selected Scopes)**: Filters or tracks specific GitHub Organizations or individual repositories.
-  - Results are merged and deduplicated using GitHub's immutable `node_id` and unique `(repository_full_name, pr_number)` constraints.
-- **GitHub API Defense**:
-  - Handles 1,000-result search ceilings using automatic date-range partitioning (`created:YYYY-MM-DD..YYYY-MM-DD`).
-  - Transparent coverage reporting: Flags incomplete or rate-limited scans with warnings instead of pretending scans are complete.
-  - Thread-safe synchronization locks prevent overlapping sync jobs on the same student.
-  - Full idempotency: Repeated sync runs refresh existing PR states without creating duplicate database rows.
-
----
-
-## 2. Technology Stack
-
-- **Backend**: Python 3.10+, FastAPI, SQLAlchemy 2.0, Pydantic v2, Alembic, HTTPX, Pytest.
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, Recharts, Lucide React, Vitest, React Testing Library.
-- **Database**: PostgreSQL in production and SQLite for local development.
-
----
-
-## 3. Project Structure
-
-```
-gitcrawl/
-├── backend/
-│   ├── alembic/              # Database migration environments & revisions
-│   ├── app/
-│   │   ├── api/              # REST API endpoints (students, scopes, prs, dashboard, sync, reports)
-│   │   ├── core/             # Configuration settings (pydantic-settings)
-│   │   ├── database/         # SQLAlchemy engine and session providers
-│   │   ├── models/           # SQLAlchemy 2.0 ORM models (Student, PullRequest, Scope, SyncLog)
-│   │   ├── schemas/          # Pydantic v2 validation and response models
-│   │   ├── services/         # GitHubClient, DiscoveryEngine, PRProcessor, SyncService, AnalyticsService
-│   │   └── main.py           # FastAPI entrypoint, middleware, default scope setup
-│   ├── tests/                # Comprehensive unit, integration, and E2E test suite
-│   ├── pytest.ini            # Pytest configuration
-│   └── requirements.txt      # Python dependencies
-├── frontend/
-│   ├── src/
-│   │   ├── components/       # MetricCard, StatusBadge, Header, Sidebar, AddStudentModal
-│   │   ├── pages/            # Overview, Students, StudentDetail
-│   │   ├── services/         # Typed API client connecting to FastAPI backend
-│   │   ├── types/            # TypeScript interfaces
-│   │   ├── App.tsx           # Main application routing and state
-│   │   └── main.tsx          # React DOM entrypoint
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── vite.config.ts        # Vite configuration with /api proxy to FastAPI
-│   └── tailwind.config.js
-├── .env.example              # Environment variables template
-├── .gitignore
-└── README.md
-```
-
----
-
-## 4. Getting Started Locally
-
-### Prerequisites
-- Python 3.10+ (tested on Python 3.14)
-- Node.js 18+ and npm
-
-### Step 1: Environment Setup
-Copy the environment template:
 ```bash
-cp .env.example .env
-```
-
-Edit `.env` if you have a GitHub Personal Access Token (PAT). While unauthenticated GitHub requests work with lower rate limits (60 requests/hr), adding a GitHub PAT increases limits to 5,000 requests/hr:
-```ini
-GITHUB_TOKEN=ghp_yourPersonalAccessTokenHere
-```
-
-### Step 2: Backend Installation & Migrations
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
-# Run database migrations
-alembic upgrade head
-
-# Start backend server
-uvicorn app.main:app --reload --port 8000
-```
-Backend will be live at `http://127.0.0.1:8000`.
-Interactive Swagger API documentation: `http://127.0.0.1:8000/docs`.
-
-### Step 3: Frontend Installation & Launch
-In a separate terminal window:
-```bash
-cd frontend
 npm install
+cp .env.example .env.local
 npm run dev
 ```
-Frontend will be live at `http://localhost:5173`.
 
----
+Open http://localhost:3000. With `DATABASE_URL` empty, the app uses a built-in database stored in `.data/`, so there is nothing else to install.
 
-## 5. Access
+Add a `GITHUB_TOKEN` to `.env.local` for real use. GitHub allows far fewer requests without one, and commit and line counts are only available with a token.
 
-There is no login. Anyone who can reach the API can view, add and delete students, start syncs and export data. Before putting it on the public internet, restrict access at the hosting level, for example with a private network, a VPN or an access proxy.
+## Deploy on Vercel
 
----
+1. **Import the repository** in Vercel. Leave **Root Directory** empty. If you already have a Vercel project for the old `frontend` folder, clear its Root Directory setting and set the framework to Next.js.
+2. **Add a database.** [Neon](https://vercel.com/marketplace/neon/neon) from the Vercel Marketplace sets `DATABASE_URL` for you. Leave its connection name empty, or the variable gets a prefix the app does not look for. Choose a database region close to the project's function region. To keep existing data, set `DATABASE_URL` to the database you already use.
+3. **Add the other variables** from the table below, then redeploy. Variables only reach new deployments.
+4. **Check it.** Open `/api/health`. It should show `"database": "ok"`. The tables are created on the first request. Then open **Students** and sign in.
 
-## 6. Running Tests
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | Yes | PostgreSQL connection string. `POSTGRES_URL` also works. |
+| `TEACHER_PASSWORD` | Yes | Opens the student pages. At least 12 characters. |
+| `GITHUB_TOKEN` | Recommended | Token with public read access. |
+| `CRON_SECRET` | For scheduled syncs | Random text of at least 16 characters, such as the output of `openssl rand -hex 32`. |
+| `GROQ_API_KEY` | No | Lets the assistant answer typed questions. |
+| `DEFAULT_TIMEZONE` | No | Where "today" and "this week" begin. Default: `Asia/Kolkata`. |
+| `SYNC_INTERVAL_MINUTES` | No | The scheduled sync skips students synced more recently than this. Default: `240`. |
 
-### Backend Tests
-The backend tests cover query counts, date filters, sync recovery and teacher workflows.
-```bash
-cd backend
-source .venv/bin/activate
-pytest tests/ -v
+### Who can see what
+
+- **Home** is open to everyone. It shows the class totals, without names.
+- **Overview**, **Students**, the assistant and their API need the teacher's password.
+
+Set `TEACHER_PASSWORD` to at least 12 characters. A sign-in lasts 30 days, and changing the password signs everyone out. After 10 wrong passwords in 15 minutes, further attempts from the same address are refused.
+
+A deployed site without a valid password stays locked and says so. On your own computer, `npm run dev` skips the sign-in when `TEACHER_PASSWORD` is empty.
+
+### Scheduled sync
+
+`vercel.json` starts a sync once a day at 20:30 UTC (2:00 AM in India). On the Hobby plan, Vercel allows one run a day and may start it at any time within that hour. **Sync Now** works at any time.
+
+For more frequent syncs, either:
+
+- change `schedule` in `vercel.json` on the Pro plan, for example to `*/15 * * * *`, or
+- have another scheduler send a GET request to `/api/cron/sync` with the header `Authorization: Bearer <CRON_SECRET>`.
+
+If you also turn on Vercel's Deployment Protection for your production address, create a **Protection Bypass for Automation** secret in the same settings and redeploy. A long scheduled sync uses it to continue in a new run, and other schedulers must send it as `x-vercel-protection-bypass`.
+
+## How syncing works
+
+- Each request saves a job in the database and then works on it in the background, with at most two jobs at a time. If a run stops partway, its job becomes available again after six minutes. An open Students page or the next scheduled run picks it up.
+- A function runs for up to five minutes. When students remain, a scheduled sync continues in a new run, up to eight in a row.
+- GitHub returns at most 1,000 results per search, so larger histories are split by date.
+- When GitHub's rate limit is reached, the job waits and continues later. If GitHub returns incomplete results, the sync is marked as incomplete.
+- Only pull requests the student opened are counted. One counts as merged only when GitHub reports a merge date.
+- Private repositories appear only if the token can read them.
+
+## Assistant
+
+Open the robot in the corner. The quick questions and student comparisons, such as `Alex vs Sam last 7 days`, need no extra setup.
+
+Other typed questions need a [Groq API key](https://console.groq.com/keys). GitTrack sends Groq the question, the previous question and whether a student profile is open. It never sends student records or results, but names typed into a question are included. Groq only chooses a report. GitTrack then runs it on your own database. Typed questions are limited to 10 a minute and 100 a day.
+
+### Contribution score
+
+Comparisons include a score from 0 to 5. It covers pull requests to repositories the student does not own, and leaves out open ones.
+
+- **Acceptance, up to 2 points:** twice the share of decided pull requests that were merged.
+- **Volume, up to 1 point:** 0.10 for each merge.
+- **Project reach, up to 2 points:** the 20 highest-weighted merges count, at up to 0.10 each. A merge earns the higher of two values:
+  - 0.02 for each year since 2022 that the owner took part in Google Summer of Code, LFX or Outreachy
+  - 0.02, 0.04, 0.06, 0.08 or 0.10 when the repository has 100, 500, 1,000, 5,000 or 10,000 stars
+
+The score describes activity and project reach, not code quality. Star counts are refreshed weekly in the time left after a sync, so scores can shift slightly.
+
+Program participation comes from `src/server/program-history.json` and is not complete. To refresh it, review the names and years in `scripts/build-program-history.mjs`, run `npm run program-history` and check the diff.
+
+## Student list
+
+`data/students.json` holds the class list, one student per line:
+
+```json
+{"github_username": "octocat"}
 ```
 
-### Frontend Tests & Typecheck
-Execute Vitest and the production TypeScript build check:
+The app adds new entries to its database on the next request after a restart or deploy, then reads their pull requests while the Students page is open. Each username is taken from the file once:
+
+- A student deleted in the app stays deleted. Use **Add Student** to bring them back.
+- Removing a line does not change the app.
+
+Names come from the students' GitHub profiles during their first sync. Everyone who can see the repository can read this file, so keep real names, email addresses and other private details out of it.
+
+## Home page
+
+The text, links and mentor name are in `src/views/home/content.ts`. Program dates change every year, so check them on the official sites each December.
+
+Beginner issues come from GitHub's search: unassigned "good first issue" tickets in active projects with more than 1,000 stars. Results are kept for 30 minutes per language. They work without a `GITHUB_TOKEN`, but GitHub then allows only a few searches a minute.
+
+## Development
+
 ```bash
-cd frontend
-npm test
+npm test            # interface and server tests, using an in-memory database
+npm run typecheck
 npm run build
 ```
 
----
+| Folder | Contents |
+|---|---|
+| `src/app` | Page, layout and API routes |
+| `src/views`, `src/components` | Interface. The Home page is in `src/views/home`. |
+| `src/services` | Browser API client |
+| `src/server` | Database, GitHub sync, job queue, reports and assistant |
 
-## 7. API Reference
+### API
 
-| Method | Endpoint | Description |
+Every route needs the teacher's sign-in, except the ones marked as open.
+
+| Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/api/health` | Service and database health check |
-| `GET` | `/api/students` | List students with calculated PR counts and merge ratio |
-| `POST` | `/api/students` | Validate GitHub account and register student |
-| `GET` | `/api/students/{id}` | Student profile and computed metrics |
-| `PATCH` | `/api/students/{id}` | Update student details or active status |
-| `DELETE` | `/api/students/{id}` | Archive or delete student |
-| `GET` | `/api/students/{id}/statistics` | Repository breakdown, org breakdown, additions/deletions |
-| `GET` | `/api/scopes` | List tracking scopes (Global, Organization, Repository) |
-| `POST` | `/api/scopes` | Add an Organization or Repository scope |
-| `PATCH` | `/api/scopes/{id}` | Enable or disable scope |
-| `DELETE` | `/api/scopes/{id}` | Remove scope |
-| `POST` | `/api/students/{id}/sync` | Trigger discovery and detailed PR ingestion |
-| `POST` | `/api/sync-all` | Bulk sync for all active students |
-| `GET` | `/api/sync-logs` | Audit logs of sync runs with status and counts |
-| `GET` | `/api/sync-status` | In-flight synchronization status |
-| `GET` | `/api/pull-requests` | Filterable, paginated PR search across class |
-| `GET` | `/api/dashboard/summary` | Class-wide summary metrics with date bounds |
-| `GET` | `/api/dashboard/leaderboard` | Top students ranked by merged PRs or total PRs |
-| `GET` | `/api/dashboard/activity` | Daily PR creation/merge timeline and top repos/orgs |
-| `GET` | `/api/reports/csv` | Download real contribution records as a CSV file |
+| `GET`, `POST`, `DELETE` | `/api/session` | Check the sign-in, sign in or sign out. Open. |
+| `GET` | `/api/health` | App and database status. Open. |
+| `GET`, `POST` | `/api/students` | List or add students |
+| `GET`, `PATCH`, `DELETE` | `/api/students/{id}` | Read, update or remove a student |
+| `GET` | `/api/students/{id}/statistics` | Totals, repositories and organizations |
+| `GET` | `/api/students/{id}/pull-requests` | A student's pull requests |
+| `POST` | `/api/students/{id}/sync` | Sync one student |
+| `POST` | `/api/sync-all` | Sync every active student |
+| `GET` | `/api/sync-jobs/{id}` | Progress of a sync |
+| `GET` | `/api/sync-status`, `/api/sync-logs` | Current and past syncs |
+| `GET` | `/api/pull-requests` | Search all pull requests |
+| `GET` | `/api/dashboard/summary` | Class totals. Open. |
+| `GET` | `/api/dashboard/leaderboard`, `/api/dashboard/activity` | Rankings and activity |
+| `GET` | `/api/reports/csv`, `/api/reports/summary` | CSV export and report totals |
+| `GET`, `POST` | `/api/scopes` | List or add organizations and repositories to track |
+| `PATCH`, `DELETE` | `/api/scopes/{id}` | Update or remove one |
+| `GET` | `/api/issues?language=Python` | Beginner issues on GitHub. Open. |
+| `POST` | `/api/assistant` | Ask the assistant |
+| `GET` | `/api/cron/sync` | Scheduled sync. Needs `CRON_SECRET` instead of a sign-in. |
 
----
+## Troubleshooting
 
-## 8. GitHub API Limitations & Mitigation Strategy
+- **`/api/health` shows a database problem:** check `DATABASE_URL` and redeploy. If your provider uses its own certificate authority, as Supabase does, add `sslmode=no-verify` to the connection string. The connection stays encrypted, but the server's certificate is not checked.
+- **GitHub rejects the token:** replace `GITHUB_TOKEN`, redeploy and sync one student.
+- **Students are not syncing on schedule:** check that `CRON_SECRET` is set, then look at the job's log in Vercel.
 
-1. **GitHub Search Result Ceiling (1,000 Results Max)**:
-   - GitHub's `/search/issues` returns a maximum of 1,000 results per query.
-   - *Mitigation*: OpenTrack implements date-range partitioning (`PRDiscoveryEngine`) when result counts exceed 1,000, subdividing searches into temporal intervals to retrieve full history.
-   - If a partition reports `incomplete_results`, OpenTrack records `is_complete=False` and surfaces a warning to the teacher.
-2. **Search Rate Limits**:
-   - The Search API has dedicated rate limits (30 requests/min for authenticated tokens, 10 requests/min unauthenticated).
-   - *Mitigation*: OpenTrack's `GitHubClient` intercepts `x-ratelimit-remaining` and `x-ratelimit-reset` headers, pausing and backing off exponentially.
-3. **Commit and Line Counts**:
-   - Search results omit commits, additions, deletions and branches.
-   - *Mitigation*: Each sync fetches them through GitHub's GraphQL API, 50 pull requests per request, and fills in stored records that still lack them. This requires `GITHUB_TOKEN`. Without it, the student page shows a dash.
-4. **Deleted, Private and Renamed Repositories**:
-   - Renamed and transferred repositories are followed to their new address.
-   - An open PR whose repository is no longer accessible keeps its last known status and does not hold back the student's sync.
-5. **Private Repositories**:
-   - Global public search can only discover public repositories. If students contribute to private organization repositories, the teacher must supply a GitHub token with appropriate read permissions for that organization.
+## License
 
----
-
-## 9. Deployment and dashboard performance
-
-- **Frontend:** Vercel (Keep-alive tabs, server-side pagination at 50 rows/page, 200ms search debounce, 30-second GET cache)
-- **Backend API:** Render Free Web Service (Stateless FastAPI — no continuous background sync loop)
-- **Database:** Neon Free PostgreSQL (Pooled connection, `sync_jobs` persistent queue, composite indexes)
-- **Background Sync:** GitHub Actions (`.github/workflows/student-sync.yml` running `scripts/sync_batch.py`)
-
-### Render setup and rollout
-
-Set `DATABASE_URL` on the Render web service and in GitHub Actions to the same PostgreSQL database. Production startup rejects the local SQLite fallback. Keep the API and database in nearby regions. Set the allowed frontend origin. Keep credentials out of Vite environment variables.
-
-Deploy the API before the frontend. On existing PostgreSQL databases created by the app, startup adds missing history indexes. For databases managed by Alembic, apply `alembic upgrade head` using the backend environment. The revision keeps completed sync history and allows repeat jobs. The latest revision drops the unused `teachers` table, including any saved accounts. The scheduled worker expects the schema to exist.
-
-No route requires authentication (see section 5). The frontend loads three independent dashboard sections for just the selected range. Compact summary and activity requests omit unused aggregates. Full API responses remain the default. The all-time timeline groups by local creation month. Merged counts describe PRs created in the period that have since merged.
-
-The API caches shared classroom dashboard results for 30 seconds per process, with up to 64 entries. Local student changes and sync completion invalidate it. The browser caches reads for another 30 seconds. External worker changes can therefore take up to about a minute to appear on a new read. An already-open view refreshes when revisited or after an interactive job finishes.
-
-### Ask GitTrack
-
-Open the floating robot. The built-in quick questions run against the existing database without a Groq account. For custom questions, create a [Groq API key](https://console.groq.com/keys), set `GROQ_API_KEY` in the Render backend environment and redeploy the backend. For local development put the same variable in the ignored `backend/.env` and restart FastAPI. Keep the key out of Vite and source control. Deploy the updated frontend after the API. No assistant migration or GitHub workflow change is required.
-
-To verify the integration, try “Summarize the last 7 days” and then type “Which three students have the most open PRs this month?” Supported reports include totals, rankings, PR growth, inactivity, repository activity and sync times. Report periods filter by PR creation time. PR growth compares counts with the preceding equal interval. Check sync times before drawing conclusions from missing records.
-
-**Student comparisons.** Try `Alex vs Sam compare` or `compare Alex and Sam last 7 days`. These run locally on the backend and default to all time when no period is given. First names work when unique. For a shared name, select the matching profile or use an exact @username. The comparison shows up to four active students, the top 60 external repository owners (shared owners first), and links to recent decided PRs. An external owner can be an individual. Open PRs and the student's own repositories are excluded from scoring. No decisions means no score.
-
-**Contribution score (0–5).** GitTrack adds three components across all external owners in the selected creation window, including owners beyond the display limit.
-
-- Acceptance earns up to 2 points, calculated as twice the share of decided external PRs that merged.
-- Volume earns 0.10 per external merge, up to 1 point.
-- Project reach earns up to 2 points from the 20 highest-weighted external merges. Each distinct calendar year of indexed program participation by the owner is worth 0.02 per merge, capped at 0.10. Alternatively, 100, 500, 1,000, 5,000 or 10,000 GitHub stars on that specific repository earn 0.02, 0.04, 0.06, 0.08 or 0.10 respectively. The higher value applies once per merge. Ties are attributed in repository name order.
-
-Expand the reach points for the credited repositories. Missing evidence earns no extra points. Program history and stars are indicators of project reach. Review the changes themselves to judge engineering quality. These weights only affect student comparisons.
-
-**Repository metadata.** The scheduled sync uses leftover runtime after student jobs to check up to 20 distinct public repositories per run through GitHub's REST API. It refreshes records after seven days and prioritizes missing entries. The API creates the new `repository_stats` cache table at startup. Alembic installations can run `alembic upgrade head`. Comparisons use the latest cached stars even for historical periods, so scores may change as coverage improves. No GitHub calls run in a comparison.
-
-**Program history.** Counts cover the 2022–2026 snapshot of [Google Summer of Code](https://summerofcode.withgoogle.com/archive), [CNCF LFX mentorship](https://github.com/cncf/mentoring/blob/main/programs/README.md) and [Outreachy alumni cohorts](https://www.outreachy.org/alums/). Each owner counts once per year, term or cohort respectively. Expand an owner for the source records. Coverage is partial. Unknown matches show a dash. Overlapping programs in the same year count once for project reach. To refresh the bundled data, review the owner aliases and years in `scripts/build_program_history.py`, run it with the backend Python environment and review the resulting JSON diff. No archive requests run during chat.
-
-`POST /api/assistant` sends custom question text, one previous question for context and a profile-open flag to Groq. This includes any identifying information typed into those questions. Avoid sensitive details and review [Groq data controls](https://console.groq.com/docs/your-data) before enabling the integration. Groq selects an approved report using `openai/gpt-oss-120b` or explains a GitTrack concept. GitTrack queries the database and renders the results locally. It never executes generated SQL or sends student records, or report results to the model. Chat history stays in memory for the current page and can be cleared from the chat header.
-
-Reports use the shared 30-second cache. Custom questions use at most one Groq request each, with two concurrent calls, ten calls per rolling minute and 100 per rolling day per backend process. These counters reset on restart. Provider quotas and token limits still apply. Check the [Groq limits page](https://console.groq.com/settings/limits) for your account. Quick questions remain available when the key is missing or the AI quota runs out.
-
-### Required GitHub Repository Secrets
-Add these under **Settings → Secrets and variables → Actions**:
-- `DATABASE_URL` — Neon Pooled PostgreSQL connection string (same DB used by Render)
-- `GH_PAT` — GitHub personal access token for the scheduled worker. For public activity, use a fine-grained token with public read access.
-
-### GitHub reports 401 Bad credentials
-For **Sync Now**, update `GITHUB_TOKEN` in the Render backend's Environment settings and select **Save and deploy**. Use the raw token value. After deployment, retry one student and check **Last Synced**. For a scheduled run, check the separate `GH_PAT` Actions secret. A rejected token stops that batch and releases unstarted jobs. Keep tokens out of frontend settings and logs.
-
-### Scheduled & Manual Sync
-- **Scheduled:** Runs every 15 minutes (`7,22,37,52 * * * *` UTC) via `opentrack-sync` concurrency group (`cancel-in-progress: false`).
-- **Manual:** Trigger via **Actions → OpenTrack Student Sync → Run workflow** (configurable `batch_size` and `max_runtime_seconds`).
-- **Teacher requests** save the job before returning. The API tries to start up to two interactive jobs in the background. The scheduled worker handles overflow and recovers expired leases. Student creation still waits for GitHub username validation. The UI tracks the returned ID at `GET /api/sync-jobs/{job_id}`.
-- **Freshness** depends on GitHub access, job duration and runner availability. The workflow checks for students whose last successful sync is older than four hours. The default batch limit is 80 per run.
-- **Recovery:** Jobs use 15-minute leases (`locked_until`). Interrupted runs automatically release expired leases for the next execution.
-
----
-
-## 10. License
-
-OpenTrack is distributed under the MIT License.
+MIT

@@ -2,20 +2,26 @@
 .env
 .env.*
 !.env.example
+.data/
 *.db
 *.sqlite3
 
-# Python
+# Next.js and Vercel
+.next/
+.vercel/
+next-env.d.ts
+
+# Node
+node_modules/
+*.tsbuildinfo
+
+# Python files from the earlier version
 .venv/
 venv/
 __pycache__/
 *.pyc
 .pytest_cache/
-
-# Node
-node_modules/
 dist/
-*.tsbuildinfo
 
 # macOS
 .DS_Store
