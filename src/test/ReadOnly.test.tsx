@@ -77,7 +77,7 @@ it('says what will change on the live site before sending anything', async () =>
   render(<App firstPage="resources" />);
   send();
   await waitFor(() => expect(confirm).toHaveBeenCalled());
-  expect(confirm.mock.calls[0][0]).toContain('Leaderboards: 2 added, 1 changed, 7 removed (A, B, C, D, E and 2 more).\nPull requests: no changes.');
+  expect(confirm.mock.calls[0][0]).toContain('Leaderboards: 2 added, 1 changed, 7 removed (A, B, C, D, E and 2 more).\nStudents page: no changes.');
   await screen.findByRole('button', { name: 'Send to live site' });
   expect(calls.filter(call => call.startsWith('POST'))).toEqual(['POST /api/publish?preview=true']);
   confirm.mockReturnValue(true);

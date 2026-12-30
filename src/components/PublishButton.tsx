@@ -17,7 +17,7 @@ export function PublishButton({ onNotice }: { onNotice: (notice: { text: string;
     setBusy(true);
     try {
       const plan = await api.publish(true);
-      if (!window.confirm(`Send your lists to the live site?\n\nLeaderboards: ${describe(plan.class)}.\nPull requests: ${describe(plan.students)}.\n\nThe live site then also looks for new pull requests and results.`)) return;
+      if (!window.confirm(`Send your lists to the live site?\n\nLeaderboards: ${describe(plan.class)}.\nStudents page: ${describe(plan.students)}.\n\nThe live site then also looks for new pull requests and results.`)) return;
       await api.publish();
       onNotice({ text: 'The live site has your lists. New students appear there at once, and their results follow within a few minutes.' });
     } catch (reason) {
