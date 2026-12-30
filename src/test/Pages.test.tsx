@@ -113,8 +113,9 @@ it('keeps the links to other sites when the live list fails, and recovers', asyn
   expect(await screen.findByText('Software Intern')).toBeInTheDocument();
 });
 
-it('shows the mentor with a photo', () => {
+it('shows the mentor with a photo, and no company', () => {
   render(<App firstPage="mentor" />);
   expect(screen.getByRole('heading', { level: 1, name: 'Vikas Patel' })).toBeInTheDocument();
   expect(screen.getByAltText('Portrait of Vikas Patel')).toHaveAttribute('src', '/vikas-patel.jpg');
+  expect(screen.getByRole('main')).not.toHaveTextContent(/bitwise|founder/i);
 });
