@@ -36,11 +36,13 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  window.history.replaceState(null, '', '/');
   invalidateApiCache();
   vi.unstubAllGlobals();
 });
 
 const button = (name: string) => screen.getByRole('button', { name });
+const link = (name: string) => screen.getByRole('link', { name });
 const assistant = () => screen.queryByRole('button', { name: 'Open GitTrack assistant' });
 async function enter(password: string) {
   fireEvent.change(await screen.findByLabelText('Password'), { target: { value: password } });
@@ -52,8 +54,8 @@ it('shows visitors the Home page, and nothing about students', async () => {
   await screen.findByText('1,024');
   expect(screen.queryByRole('button', { name: /See class progress/ })).toBeNull();
   expect(assistant()).toBeNull();
-  for (const tab of ['Overview', 'Students']) {
-    fireEvent.click(button(tab));
+  for (const page of ['Overview', 'Students', 'Codeforces', 'LeetCode', 'Portfolios']) {
+    fireEvent.click(link(page));
     expect(await screen.findByRole('heading', { name: 'Teacher sign-in' })).toBeInTheDocument();
   }
   expect(new Set(calls)).toEqual(new Set(['GET /api/session', 'GET /api/issues', 'GET /api/dashboard/summary']));
@@ -61,7 +63,7 @@ it('shows visitors the Home page, and nothing about students', async () => {
 
 it('opens the page the teacher asked for, and closes it again on sign-out', async () => {
   render(<App />);
-  fireEvent.click(button('Overview'));
+  fireEvent.click(link('Overview'));
   await enter('a wrong password');
   expect(await screen.findByRole('alert')).toHaveTextContent('That password is not correct.');
   await enter('river-stone-2026');
@@ -79,14 +81,14 @@ it('asks for the password again when the sign-in has expired', async () => {
   render(<App />);
   await screen.findByRole('button', { name: 'Sign out' });
   session = { access: 'signed-out' };
-  fireEvent.click(button('Students'));
+  fireEvent.click(link('Students'));
   expect(await screen.findByLabelText('Password')).toBeInTheDocument();
 });
 
 it('says what to fix when no password is set up', async () => {
   session = { access: 'locked', detail: 'TEACHER_PASSWORD is not set.' };
   render(<App />);
-  fireEvent.click(button('Students'));
+  fireEvent.click(link('Students'));
   expect(await screen.findByText('TEACHER_PASSWORD is not set.')).toBeInTheDocument();
   expect(screen.queryByLabelText('Password')).toBeNull();
 });
@@ -95,7 +97,7 @@ it('offers a retry when the server cannot be reached', async () => {
   const working = vi.mocked(fetch).getMockImplementation()!;
   vi.mocked(fetch).mockRejectedValue(new TypeError('Failed to fetch'));
   render(<App />);
-  fireEvent.click(button('Students'));
+  fireEvent.click(link('Students'));
   const retry = await screen.findByText('Could not connect. Check your internet connection.');
   vi.mocked(fetch).mockImplementation(working);
   fireEvent.click(retry.parentElement!.querySelector('button')!);

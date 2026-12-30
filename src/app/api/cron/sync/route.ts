@@ -1,4 +1,5 @@
 import { after, NextResponse } from 'next/server';
+import { refreshProfiles } from '@/server/coding-profiles';
 import { config } from '@/server/config';
 import { now } from '@/server/db';
 import { queryParams, route } from '@/server/http';
@@ -23,7 +24,9 @@ export const GET = route(async request => {
 
   after(async () => {
     try {
-      const { processed, accepted } = await runWorker(startedAt + WORK_MS);
+      const [{ processed, accepted }] = await Promise.all([
+        runWorker(startedAt + WORK_MS), refreshProfiles(startedAt + WORK_MS),
+      ]);
       console.info(`Scheduled sync, run ${run}: queued ${queued}, processed ${processed}.`);
       if (!accepted || !processed || run === MAX_RUNS || !await hasReadyJobs()) return;
       const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL;

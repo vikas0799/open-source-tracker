@@ -1,7 +1,7 @@
 import type { Db } from './db';
 
 /** Raise this when adding statements below. Every statement must be safe to run again. */
-const VERSION = 3;
+const VERSION = 4;
 
 // Names match the tables of the earlier Python version, so an existing database keeps working.
 // That version set defaults in application code, so inserts must always provide every NOT NULL column.
@@ -116,6 +116,40 @@ const statements = [
 
   // Usernames already taken from data/students.json.
   'CREATE TABLE IF NOT EXISTS roster_imports (username VARCHAR(100) PRIMARY KEY)',
+
+  // The class list behind the leaderboards. It holds real names, so it is imported and never part of the code.
+  `CREATE TABLE IF NOT EXISTS class_members (
+    id SERIAL PRIMARY KEY,
+    batch INTEGER NOT NULL,
+    uid VARCHAR(30) NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    campus VARCHAR(60),
+    github VARCHAR(100),
+    portfolio VARCHAR(500),
+    codeforces VARCHAR(100),
+    codeforces_found BOOLEAN,
+    codeforces_rating INTEGER,
+    codeforces_max_rating INTEGER,
+    codeforces_title VARCHAR(50),
+    codeforces_solved INTEGER,
+    codeforces_seen_at TIMESTAMP,
+    codeforces_recount BOOLEAN,
+    codeforces_checked_at TIMESTAMP,
+    leetcode VARCHAR(100),
+    leetcode_found BOOLEAN,
+    leetcode_easy INTEGER,
+    leetcode_medium INTEGER,
+    leetcode_hard INTEGER,
+    leetcode_rating INTEGER,
+    leetcode_rank INTEGER,
+    leetcode_checked_at TIMESTAMP,
+    CONSTRAINT uq_class_member UNIQUE (batch, uid)
+  )`,
+  // Work that only one instance may do at a time.
+  'CREATE TABLE IF NOT EXISTS leases (name VARCHAR(50) PRIMARY KEY, held_until TIMESTAMP NOT NULL)',
+
+  // Internships, hackathons and contests, as last read from other sites.
+  'CREATE TABLE IF NOT EXISTS feeds (name VARCHAR(50) PRIMARY KEY, content JSONB, next_check_at TIMESTAMP NOT NULL)',
 
   // Shared across instances, unlike a counter in memory.
   'CREATE TABLE IF NOT EXISTS assistant_calls (called_at TIMESTAMP NOT NULL)',

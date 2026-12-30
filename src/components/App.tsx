@@ -1,47 +1,73 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../services/api';
+import { useClassList } from '../services/useClassList';
 import { useSession } from '../services/useSession';
 import { useSyncJobs } from '../services/useSyncJobs';
-import { Header } from './Header';
-import { Assistant } from './Assistant';
-import { SignIn } from './SignIn';
+import { ContestsPage } from '../views/ContestsPage';
+import { HackathonsPage } from '../views/HackathonsPage';
 import { HomePage } from '../views/HomePage';
+import { InternshipsPage } from '../views/InternshipsPage';
+import { CodeforcesPage, LeetCodePage, PortfoliosPage } from '../views/LeaderboardPages';
+import { MentorPage } from '../views/MentorPage';
 import { OverviewPage } from '../views/OverviewPage';
-import { StudentsPage } from '../views/StudentsPage';
+import { pageAt, PAGES, pathOf, titleOf } from '../views/pages';
+import { ProgramsPage, ResearchPage } from '../views/ProgramPages';
+import { ResourcesPage } from '../views/ResourcesPage';
 import { StudentDetailPage } from '../views/StudentDetailPage';
+import { StudentsPage } from '../views/StudentsPage';
+import { Assistant } from './Assistant';
+import { Header } from './Header';
+import { SignIn } from './SignIn';
 
-export const App: React.FC = () => {
-  const [currentTab, setCurrentTab] = useState<string>('home');
-  // A tab loads its data on the first visit and then stays mounted, so its filters survive.
-  const [visited, setVisited] = useState<string[]>(['home']);
+const LEADERBOARDS = ['codeforces', 'leetcode', 'portfolios'];
+
+export function App({ firstPage = 'home' }: { firstPage?: string }) {
+  const [page, setPage] = useState(firstPage);
+  // These load their data on the first visit and then stay mounted, so their filters survive.
+  const [visited, setVisited] = useState([firstPage]);
   const [selectedStudentId, setSelectedStudentId] = useState<number | null>(null);
 
   const sync = useSyncJobs();
   const session = useSession();
   const { access, isTeacher } = session;
+  const classList = useClassList(isTeacher && LEADERBOARDS.includes(page));
   const profileId = isTeacher ? selectedStudentId : null;
 
   useEffect(() => {
     if (access !== 'signed-out') return;
     setSelectedStudentId(null);
     sync.stop();
+    classList.clear();
   }, [access]);
+
+  function show(id: string) {
+    setVisited(pages => pages.includes(id) ? pages : [...pages, id]);
+    setPage(id);
+    if (pageAt(window.location.pathname) !== id) window.history.pushState(null, '', pathOf(id));
+  }
+
+  // The browser's back and forward buttons.
+  useEffect(() => {
+    const follow = () => {
+      setSelectedStudentId(null);
+      show(pageAt(window.location.pathname));
+    };
+    window.addEventListener('popstate', follow);
+    return () => window.removeEventListener('popstate', follow);
+  }, []);
+
+  useEffect(() => { document.title = titleOf(page); }, [page]);
 
   function openProfile(id: number) {
     setSelectedStudentId(id);
     window.scrollTo({ top: 0 });
   }
 
-  function showTab(tab: string) {
-    setVisited(tabs => tabs.includes(tab) ? tabs : [...tabs, tab]);
-    setCurrentTab(tab);
-  }
-
-  function navigate(tab: string) {
+  function navigate(id: string) {
     setSelectedStudentId(null);
-    showTab(tab);
+    show(id);
     window.scrollTo({ top: 0 });
   }
 
@@ -53,11 +79,12 @@ export const App: React.FC = () => {
     }
   }
 
-  const showing = (tab: string) => !profileId && currentTab === tab;
+  const showing = (id: string) => !profileId && page === id;
+  const locked = !isTeacher && PAGES.some(({ id, teacher }) => id === page && teacher);
 
   return (
     <div className="workspace min-h-screen flex flex-col">
-      <Header currentTab={profileId ? 'students' : currentTab} onSelectTab={navigate}
+      <Header currentPage={profileId ? 'students' : page} onSelectPage={navigate}
         onSignOut={access === 'signed-in' ? signOut : undefined} />
 
       <main className="px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-24 flex-1 max-w-7xl w-full mx-auto">
@@ -70,46 +97,52 @@ export const App: React.FC = () => {
           </div>
         )}
         {profileId ? (
-          <StudentDetailPage
-            key={profileId}
-            studentId={profileId}
-            sync={sync}
-            fromOverview={currentTab === 'overview'}
-            onBack={() => navigate(currentTab)}
-          />
+          <StudentDetailPage key={profileId} studentId={profileId} sync={sync} fromOverview={page === 'overview'}
+            onBack={() => navigate(page)} />
         ) : null}
 
-        <div className={showing('home') ? '' : 'hidden'}>
-          <HomePage revision={sync.revision} active={showing('home')}
-            onShowProgress={isTeacher ? () => navigate('overview') : undefined} />
-        </div>
-
-        {!isTeacher && !showing('home') && <SignIn session={session} />}
-
-        {isTeacher && visited.includes('overview') && (
-          <div className={showing('overview') ? '' : 'hidden'}>
-            <OverviewPage
-              revision={sync.revision}
-              active={showing('overview')}
-              onSelectStudent={openProfile}
-              onNavigateTab={navigate}
-            />
+        {visited.includes('home') && (
+          <div className={showing('home') ? '' : 'hidden'}>
+            <HomePage revision={sync.revision} active={showing('home')} onOpenMentor={() => navigate('mentor')}
+              onShowProgress={isTeacher ? () => navigate('overview') : undefined} />
           </div>
         )}
 
+        {locked && <SignIn session={session} />}
+
+        {isTeacher && visited.includes('overview') && (
+          <div className={showing('overview') ? '' : 'hidden'}>
+            <OverviewPage revision={sync.revision} active={showing('overview')} onSelectStudent={openProfile} onNavigateTab={navigate} />
+          </div>
+        )}
         {isTeacher && visited.includes('students') && (
           <div className={showing('students') ? '' : 'hidden'}>
             <StudentsPage sync={sync} active={showing('students')} onSelectStudent={openProfile} />
           </div>
         )}
+
+        {isTeacher && showing('codeforces') && <CodeforcesPage state={classList} />}
+        {isTeacher && showing('leetcode') && <LeetCodePage state={classList} />}
+        {isTeacher && showing('portfolios') && <PortfoliosPage state={classList} />}
+
+        {showing('internships') && <InternshipsPage />}
+        {showing('hackathons') && <HackathonsPage />}
+        {showing('contests') && <ContestsPage />}
+        {showing('programs') && <ProgramsPage />}
+        {showing('research') && <ResearchPage />}
+        {showing('resources') && <ResourcesPage />}
+        {showing('mentor') && <MentorPage />}
       </main>
       {isTeacher && (
-        <Assistant studentId={profileId}
-          onSelect={id => {
-            showTab('students');
-            openProfile(id);
-          }} />
+        // It answers questions about pull requests. Elsewhere it only covers the lists.
+        <div hidden={!['home', 'overview', 'students'].includes(page)}>
+          <Assistant studentId={profileId}
+            onSelect={id => {
+              show('students');
+              openProfile(id);
+            }} />
+        </div>
       )}
     </div>
   );
-};
+}

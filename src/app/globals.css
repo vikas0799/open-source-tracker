@@ -31,13 +31,31 @@ body.font-sans {
 button:disabled { cursor: default; }
 .topbar { background: #fff; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 750; letter-spacing: -.05em; }
-.topbar nav { margin-right: auto; gap: 4px; margin-left: 32px; }
-.topbar nav button { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 550; color: var(--muted); padding: 9px 16px; border-radius: 9px; }
-.topbar nav button:hover { background: #f3f7fe; }
-.topbar nav button[aria-current] { background: #e4edff; color: #1a45bd; font-weight: 650; }
-/* Hidden labels are positioned, so the button must contain them. */
-.sign-out { position: relative; display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; padding: 9px 12px; border-radius: 9px; color: var(--muted); font-size: 14px; font-weight: 550; }
-.sign-out:hover { background: #f3f7fe; color: var(--navy); }
+.nav { display: flex; flex: 1; align-items: center; gap: 2px; margin-left: 20px; }
+.nav :is(a, button) { display: flex; align-items: center; gap: 5px; padding: 9px 13px; border-radius: 9px; font-size: 14px; font-weight: 570; color: #45587d; white-space: nowrap; }
+.nav :is(a, button):hover { background: #f0f5ff; color: var(--navy); }
+.nav :is([aria-current], [data-current]) { background: #e4edff; color: #1a45bd; }
+.nav-group { position: relative; }
+.nav-group > button svg { transition: rotate .15s; }
+.nav-group[data-open=true] > button svg { rotate: 180deg; }
+.nav-menu { display: none; position: absolute; top: calc(100% + 10px); left: 0; width: 296px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -14px #0b2a6b47; }
+.nav-group[data-open=true] .nav-menu { display: block; }
+.nav-menu > p { display: none; }
+.nav-menu a { flex-direction: column; align-items: flex-start; gap: 1px; padding: 10px 12px; color: var(--ink); }
+.nav-menu small { font-size: 13px; font-weight: 450; color: var(--muted); white-space: normal; }
+.nav .sign-out { margin-left: auto; }
+.nav-toggle { display: none; align-items: center; gap: 7px; min-height: 42px; padding: 0 14px; border-radius: 10px; background: #edf3ff; color: #1a45bd; font-size: 14px; font-weight: 620; }
+@media (max-width: 959px) {
+  .nav-toggle { display: inline-flex; }
+  .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; margin: 0; padding: 10px 12px 20px; max-height: calc(100dvh - 64px); overflow-y: auto; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 22px 40px -20px #0b2a6b59; }
+  .nav[data-expanded=true] { display: block; }
+  .nav :is(a, button) { width: 100%; min-height: 44px; font-size: 15px; color: var(--ink); }
+  .nav-group > button { display: none; }
+  .nav-menu { display: block; position: static; width: auto; margin-block: 8px; padding: 8px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+  .nav-menu > p { display: block; padding: 4px 13px; font-size: 13px; color: var(--muted); }
+  .nav-menu a { padding: 11px 13px; }
+  .nav-menu small { display: none; }
+}
 .sign-in { max-width: 410px; margin: 7vh auto 0; text-align: center; }
 .sign-in > svg { width: 44px; height: 44px; margin: 0 auto 14px; padding: 11px; border-radius: 13px; background: #e4edff; color: var(--blue); }
 .sign-in h2 { font-size: 22px; font-weight: 670; letter-spacing: -.035em; }
@@ -158,12 +176,9 @@ button:disabled { cursor: default; }
   .report-panel { padding: 16px; }
   .status-chart { display: flex; align-items: center; gap: 5%; }
   .status-keys { flex: 1; gap: 8px; }
-  .topbar nav { margin-left: 14px; }
   .branch-scene { right: -18%; mask-image: linear-gradient(to right,transparent 8%,black 46%); }
 }
 @media (max-width: 760px) {
-  .topbar nav { margin-inline: auto; gap: 1px; }
-  .topbar nav button { padding: 9px 10px; font-size: 13px; gap: 5px; }
   .overview { gap: 13px; }
   .overview-banner { padding: 19px 16px 15px; border-radius: 16px; }
   .overview-banner h2, .directory-title { font-size: 24px; }
@@ -190,8 +205,6 @@ button:disabled { cursor: default; }
   .contributor > div:first-child { gap: 7px; }
 }
 @media (max-width: 405px) {
-  .topbar nav svg { display: none; }
-  .topbar nav button { padding-inline: 7px; }
   .metric-surface { padding: 10px 8px; }
   .metric-value { font-size: 21px; }
   .report-panel { padding: 14px 12px; }

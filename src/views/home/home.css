@@ -132,7 +132,8 @@
 .programs p { margin-top: 3px; color: var(--muted); }
 
 .home-mentor { display: flex; align-items: center; gap: 28px; padding: 36px 40px; border-radius: 20px; background: #e3edff; }
-.home-mentor > span { display: grid; place-items: center; flex-shrink: 0; width: 104px; height: 104px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 38px; font-weight: 680; letter-spacing: -.04em; }
+.home-mentor > img { flex-shrink: 0; width: 120px; height: 120px; border-radius: 50%; }
+.home-mentor button { margin-top: 14px; }
 .home-mentor p { font-size: 16px; color: #3c4f78; }
 .home-mentor h2 { font-size: clamp(30px,4vw,46px); }
 
@@ -185,7 +186,7 @@
   .lab-terminal input { font-size: 16px; }
   .rescue-answer { padding: 22px 16px; }
   .home-mentor { gap: 18px; padding: 24px 20px; }
-  .home-mentor > span { width: 72px; height: 72px; font-size: 27px; }
+  .home-mentor > img { width: 88px; height: 88px; }
   .programs, .programs tbody, .programs tr, .programs :is(td, tbody th) { display: block; width: 100%; }
   .programs thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .programs tr { padding: 18px 16px; }

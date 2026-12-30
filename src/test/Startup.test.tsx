@@ -11,6 +11,7 @@ vi.mock('../components/DashboardCharts', () => ({
 
 afterEach(() => {
   cleanup();
+  window.history.replaceState(null, '', '/');
   invalidateApiCache();
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -23,7 +24,7 @@ function respond(url: string) {
   return Response.json([]);
 }
 
-const openOverview = () => fireEvent.click(screen.getByRole('button', { name: 'Overview' }));
+const openOverview = () => fireEvent.click(screen.getByRole('link', { name: 'Overview' }));
 
 it('opens the dashboard directly when no password is set up', async () => {
   const fetcher = vi.fn(async (url: string, _options: RequestInit) => respond(url));
@@ -33,7 +34,6 @@ it('opens the dashboard directly when no password is set up', async () => {
   expect(await screen.findByText('1024')).toBeInTheDocument();
   expect(screen.queryByLabelText('Password')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
-  expect(screen.getByText('Students').closest('button')).toBeEnabled();
   // Home and Overview share the totals request. Overview adds two, Home the issue list, and the app the session.
   expect(fetcher).toHaveBeenCalledTimes(5);
   for (const [url, options] of fetcher.mock.calls) {

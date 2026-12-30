@@ -39,7 +39,7 @@ it('refuses every route without a sign-in, except the ones meant for everyone', 
   }
   expect(open.sort()).toEqual([
     'DELETE /api/session', 'GET /api/cron/sync', 'GET /api/dashboard/summary', 'GET /api/health', 'GET /api/issues',
-    'GET /api/session', 'POST /api/session',
+    'GET /api/opportunities', 'GET /api/session', 'POST /api/session',
   ]);
   expect(refused).toBeGreaterThan(15);
   // The scheduled sync has its own secret, and a sign-in is no substitute for it.

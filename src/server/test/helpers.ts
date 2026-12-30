@@ -13,7 +13,7 @@ export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
 
 export const reset = () =>
-  db.query('TRUNCATE students, pull_requests, sync_logs, sync_jobs, repository_stats, assistant_calls, login_attempts, roster_imports RESTART IDENTITY CASCADE');
+  db.query('TRUNCATE students, pull_requests, sync_logs, sync_jobs, repository_stats, assistant_calls, login_attempts, roster_imports, class_members, leases, feeds RESTART IDENTITY CASCADE');
 
 export async function insert(table: string, row: Row) {
   const names = Object.keys(row);

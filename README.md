@@ -2,7 +2,12 @@
 
 GitTrack helps teachers and mentors follow their students' GitHub pull requests. It finds every public pull request a student has opened, shows whether it was merged, is still open or was closed, and offers charts, rankings, comparisons and a CSV export.
 
-The **Home** tab helps students make their first contribution: a practice terminal, live beginner issues, fixes for common Git mistakes, mentorship programs and answers to common questions.
+It has more for a class:
+
+- **Home** helps students make their first contribution: a practice terminal, live beginner issues, fixes for common Git mistakes and answers to common questions.
+- **Leaderboards** rank each batch on Codeforces and LeetCode, and list the students' portfolios.
+- **Opportunities** collects internships, hackathons, contests, open-source programs and research internships.
+- **Resources** links to study material, and **Mentor** introduces the teacher.
 
 It is one Next.js app: the pages, the API and the background sync all deploy together on Vercel, with a PostgreSQL database.
 
@@ -23,7 +28,7 @@ Add a `GITHUB_TOKEN` to `.env.local` for real use. GitHub allows far fewer reque
 ## Deploy on Vercel
 
 1. **Import the repository** in Vercel. Leave **Root Directory** empty. If you already have a Vercel project for the old `frontend` folder, clear its Root Directory setting and set the framework to Next.js.
-2. **Add a database.** [Neon](https://vercel.com/marketplace/neon/neon) from the Vercel Marketplace sets `DATABASE_URL` for you. Leave its connection name empty, or the variable gets a prefix the app does not look for. Choose a database region close to the project's function region. To keep existing data, set `DATABASE_URL` to the database you already use.
+2. **Add a database.** [Neon](https://vercel.com/marketplace/neon/neon) from the Vercel Marketplace sets `DATABASE_URL` for you. Leave its connection name empty, or the variable gets a prefix the app does not look for. Choose Singapore as its region, because `vercel.json` runs the app there. For a class elsewhere, change both. To keep existing data, set `DATABASE_URL` to the database you already use.
 3. **Add the other variables** from the table below, then redeploy. Variables only reach new deployments.
 4. **Check it.** Open `/api/health`. It should show `"database": "ok"`. The tables are created on the first request. Then open **Students** and sign in.
 
@@ -39,8 +44,8 @@ Add a `GITHUB_TOKEN` to `.env.local` for real use. GitHub allows far fewer reque
 
 ### Who can see what
 
-- **Home** is open to everyone. It shows the class totals, without names.
-- **Overview**, **Students**, the assistant and their API need the teacher's password.
+- **Home**, **Opportunities**, **Resources** and **Mentor** are open to everyone. Home shows the class totals, without names.
+- **Pull requests**, **Leaderboards**, the assistant and their API need the teacher's password.
 
 Set `TEACHER_PASSWORD` to at least 12 characters. A sign-in lasts 30 days, and changing the password signs everyone out. After 10 wrong passwords in 15 minutes, further attempts from the same address are refused.
 
@@ -48,7 +53,7 @@ A deployed site without a valid password stays locked and says so. On your own c
 
 ### Scheduled sync
 
-`vercel.json` starts a sync once a day at 20:30 UTC (2:00 AM in India). On the Hobby plan, Vercel allows one run a day and may start it at any time within that hour. **Sync Now** works at any time.
+`vercel.json` starts a sync once a day at 20:30 UTC (2:00 AM in India). On the Hobby plan, Vercel allows one run a day and may start it at any time within that hour. **Sync Now** works at any time. The same run refreshes the leaderboards.
 
 For more frequent syncs, either:
 
@@ -101,9 +106,36 @@ The app adds new entries to its database on the next request after a restart or 
 
 Names come from the students' GitHub profiles during their first sync. Everyone who can see the repository can read this file, so keep real names, email addresses and other private details out of it.
 
-## Home page
+## Leaderboards
 
-The text, links and mentor name are in `src/views/home/content.ts`. Program dates change every year, so check them on the official sites each December.
+The leaderboards have their own class list, kept only in the database. Add or edit one student at a time on the **Portfolios** page, or import a whole class from a JSON file:
+
+```json
+[{ "batch": 2025, "uid": "101", "name": "Asha Verma", "campus": "Main", "github": "octocat",
+   "codeforces": "tourist", "leetcode": "https://leetcode.com/u/asha/", "portfolio": "-" }]
+```
+
+```bash
+npm run import-class -- data/private/class.json
+TEACHER_PASSWORD='…' npm run import-class -- data/private/class.json https://your-site.vercel.app
+```
+
+- `batch` is the year of admission. The page works out 1st year, 2nd year and so on from it, with a new year starting in July.
+- Usernames and profile links both work. Leave a field out, or use `-`, when there is none.
+- Importing again updates students with the same batch and UID. It never removes anyone.
+- Git ignores `data/private/`. Keep files with real names there, because this list is not meant for a public repository.
+
+Results are read again when someone opens a leaderboard and they are more than 10 minutes old. Codeforces allows one request every two seconds, so the first run takes a few minutes for each hundred students. LeetCode has no official API. GitTrack uses the one behind its public profile pages, which can change without notice; the last results then stay visible.
+
+## Opportunities
+
+Internships, jobs, hackathons and contests are live. They come from [Himalayas](https://himalayas.app/api), the feed of [Bitwise School](https://www.bitwiseschool.com/), Codeforces and LeetCode, and are read again every one to six hours when someone opens a page. The job sites allow this only with a visible link to them, so keep the credit next to each job.
+
+Programs, research internships and links are in `src/views/opportunities/content.ts`. Check their dates on the official sites each December.
+
+## Home and Mentor pages
+
+The text, links and mentor profile are in `src/views/home/content.ts`, and the photo is `public/vikas-patel.jpg`. Program dates change every year, so check them on the official sites each December.
 
 Beginner issues come from GitHub's search: unassigned "good first issue" tickets in active projects with more than 1,000 stars. Results are kept for 30 minutes per language. They work without a `GITHUB_TOKEN`, but GitHub then allows only a few searches a minute.
 
@@ -118,9 +150,9 @@ npm run build
 | Folder | Contents |
 |---|---|
 | `src/app` | Page, layout and API routes |
-| `src/views`, `src/components` | Interface. The Home page is in `src/views/home`. |
+| `src/views`, `src/components` | Interface. `src/views/pages.ts` lists the pages in the navigation bar. |
 | `src/services` | Browser API client |
-| `src/server` | Database, GitHub sync, job queue, reports and assistant |
+| `src/server` | Database, GitHub sync, job queue, leaderboards, opportunities, reports and assistant |
 
 ### API
 
@@ -145,6 +177,9 @@ Every route needs the teacher's sign-in, except the ones marked as open.
 | `GET`, `POST` | `/api/scopes` | List or add organizations and repositories to track |
 | `PATCH`, `DELETE` | `/api/scopes/{id}` | Update or remove one |
 | `GET` | `/api/issues?language=Python` | Beginner issues on GitHub. Open. |
+| `GET` | `/api/opportunities` | Internships, jobs, hackathons and contests. Open. |
+| `GET`, `POST` | `/api/class` | Leaderboard results, or add and update students |
+| `DELETE` | `/api/class/{id}` | Remove a student from the leaderboards |
 | `POST` | `/api/assistant` | Ask the assistant |
 | `GET` | `/api/cron/sync` | Scheduled sync. Needs `CRON_SECRET` instead of a sign-in. |
 

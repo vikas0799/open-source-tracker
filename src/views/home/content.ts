@@ -1,5 +1,18 @@
-/** The mentor card on the Home page shows only this name. */
-export const MENTOR = 'Vikas Patel';
+/** The Mentor page, and the short version on the Home page. The text comes from bitwiseschool.com. */
+export const MENTOR = {
+  name: 'Vikas Patel',
+  role: 'Founder and lead instructor, Bitwise School',
+  photo: '/vikas-patel.jpg',
+  facts: [
+    '5+ years of industry experience, Ex-Infosys',
+    'Has taught at Chitkara University, LPU and Chandigarh University',
+    'Full stack, Linux, DBMS, operating systems and computer networks',
+  ],
+  headline: 'Taught by someone who has stood in both rooms: the classroom and the codebase',
+  about: [
+    'Vikas teaches in university classrooms and builds software. He saw the gap between what colleges teach and what the industry expects, and how little exposure most students get to open source, research and global opportunities. Bitwise exists to close that gap.',
+  ],
+};
 
 export const STARTING_POINTS = [
   { href: '#practice', title: 'I’m new to Git', text: 'Walk through one contribution and type each command yourself. Nothing here touches a real project.', action: 'Practice the steps' },

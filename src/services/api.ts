@@ -9,7 +9,9 @@ import {
   ActivityData,
   StudentStatistics,
 } from '../types';
+import type { ClassEntry, ClassList } from '../types/class';
 import type { BeginnerIssue, IssueLanguage } from '../types/issues';
+import type { Opportunities } from '../types/opportunities';
 import type { Session } from '../types/session';
 
 const API_BASE = '/api';
@@ -45,7 +47,7 @@ function announceSignOut() {
 
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const isRead = (options.method || 'GET') === 'GET';
-  const cacheable = isRead && !endpoint.startsWith('/sync-') && endpoint !== '/session';
+  const cacheable = isRead && !/^\/(sync-|session$|class$)/.test(endpoint);
   // A directory search owns its abort signal. Never share a cancellable request.
   const share = isRead && !options.signal;
   const cached = responseCache.get(endpoint);
@@ -267,6 +269,15 @@ export const api = {
       queue: { pending: number; running: number; failed: number };
       last_sync: any;
     }>('/sync-status'),
+
+  // Leaderboards
+  getClass: () => request<ClassList>('/class'),
+  saveClassMember: (student: ClassEntry) =>
+    request<{ saved: number }>('/class', { method: 'POST', body: JSON.stringify({ students: [student] }) }),
+  removeClassMember: (id: number) => request<{ message: string }>(`/class/${id}`, { method: 'DELETE' }),
+
+  // Opportunities
+  getOpportunities: () => request<Opportunities>('/opportunities'),
 
   // Dashboard
   getBeginnerIssues: (language: IssueLanguage) =>

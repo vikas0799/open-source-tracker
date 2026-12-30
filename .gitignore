@@ -3,6 +3,8 @@
 .env.*
 !.env.example
 .data/
+# Class lists hold real names
+data/private/
 *.db
 *.sqlite3
 

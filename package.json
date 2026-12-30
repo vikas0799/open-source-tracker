@@ -11,6 +11,7 @@
     "start": "next start",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "import-class": "node scripts/import-class.mjs",
     "program-history": "node scripts/build-program-history.mjs"
   },
   "dependencies": {

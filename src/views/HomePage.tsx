@@ -9,9 +9,10 @@ import { RescueGuide } from './home/RescueGuide';
 import { MENTOR, PROGRAMS, PROJECTS, QUESTIONS, STARTING_POINTS } from './home/content';
 import './home/home.css';
 
-export function HomePage({ active, revision, onShowProgress }: {
+export function HomePage({ active, revision, onOpenMentor, onShowProgress }: {
   active: boolean;
   revision: number;
+  onOpenMentor: () => void;
   /** Absent for visitors who cannot open the student pages. */
   onShowProgress?: () => void;
 }) {
@@ -101,10 +102,11 @@ export function HomePage({ active, revision, onShowProgress }: {
       </section>
 
       <section className="home-mentor" aria-labelledby="mentor-title">
-        <span aria-hidden>{MENTOR.split(' ').map(word => word[0]).join('')}</span>
+        <img src={MENTOR.photo} alt="" width="120" height="120" loading="lazy" />
         <div>
           <p>Your mentor</p>
-          <h2 id="mentor-title">{MENTOR}</h2>
+          <h2 id="mentor-title">{MENTOR.name}</h2>
+          <button className="home-button" onClick={onOpenMentor}>View profile</button>
         </div>
       </section>
 
