@@ -28,6 +28,7 @@
 .class-totals > div + div { border-left: 1px solid var(--line); }
 .class-totals dt { font-size: 13px; color: var(--muted); }
 .class-totals dd { font-size: 25px; font-weight: 680; letter-spacing: -.04em; line-height: 1.25; }
+.class-totals small { display: block; font-size: 13px; font-weight: 450; letter-spacing: 0; color: var(--muted); }
 
 .class-list { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
 .class-list table { width: 100%; font-size: 14px; border-collapse: collapse; }
@@ -37,12 +38,21 @@
 .class-list thead { background: #f3f7ff; }
 .class-list thead th { padding-block: 0; font-size: 13px; font-weight: 600; color: #42536f; white-space: nowrap; }
 .class-list thead button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 600; }
-.class-list thead button:hover, .class-list thead [aria-sort] button { color: var(--blue); }
+.class-list thead button span { font-size: 12px; color: #7687a3; }
+.class-list thead :is(button:hover, button:hover span, [aria-sort] button, [aria-sort] span) { color: var(--blue); }
+.class-list thead small { display: block; margin: -13px 0 9px; font-size: 12px; font-weight: 500; }
+.class-list thead th { vertical-align: top; }
+.class-list .rank { line-height: 44px; }
+.class-page [data-tone=easy] dd:first-of-type, .class-list [data-tone=easy] { color: #0a7a53; }
+.class-page [data-tone=medium] dd:first-of-type, .class-list [data-tone=medium] { color: #a35200; }
+.class-page [data-tone=hard] dd:first-of-type, .class-list [data-tone=hard] { color: #c01640; }
+.class-list td[data-tone] { font-weight: 600; }
+.narrow { display: none; }
 .class-list tbody tr { border-top: 1px solid var(--line); }
 .class-list tbody tr:hover { background: #f8faff; }
 .class-list th[scope=row] { font-weight: 620; color: var(--ink); overflow-wrap: anywhere; }
 .class-list small { display: block; font-size: 12.5px; font-weight: 450; color: var(--muted); }
-.class-list th small { display: flex; flex-wrap: wrap; gap: 1px 10px; margin-top: 2px; }
+.class-list th[scope=row] small { display: flex; flex-wrap: wrap; gap: 1px 10px; margin-top: 2px; }
 .class-list a { color: var(--blue); overflow-wrap: anywhere; }
 .class-list a:hover { text-decoration: underline; }
 .class-list td { font-variant-numeric: tabular-nums; }
@@ -71,8 +81,15 @@
 .class-dialog button:not(.primary-action):hover { background: #edf3ff; }
 .class-dialog .danger { margin-right: auto; color: #be123c; }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .class-list .wide { display: none; }
+  .narrow { display: inline; }
+}
+@media (max-width: 760px) {
+  .class-list thead button { gap: 2px; }
+  .class-list thead button span { font-size: 10px; }
+  .class-list thead small { display: none; }
+  .class-list th[scope=row] { min-width: 88px; }
   .class-list :is(th, td) { padding-inline: 6px; }
   .class-list td:first-child { width: 0; }
   .class-list thead th { font-size: 12px; }
@@ -92,4 +109,7 @@
   .class-list table { font-size: 13px; }
   .class-list :is(th, td) { padding-inline: 3px; }
   .class-list small { font-size: 12px; }
+  .class-list thead button span { display: none; }
+  .class-list th[scope=row] { min-width: 60px; }
+  .class-list thead th { font-size: 11px; }
 }

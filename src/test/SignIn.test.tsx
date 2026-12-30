@@ -54,7 +54,7 @@ it('shows visitors the Home page, and nothing about students', async () => {
   await screen.findByText('1,024');
   expect(screen.queryByRole('button', { name: /See class progress/ })).toBeNull();
   expect(assistant()).toBeNull();
-  for (const page of ['Overview', 'Students', 'Codeforces', 'LeetCode', 'Portfolios']) {
+  for (const page of ['Overview', 'Students', 'Coding dashboard', 'Codeforces', 'LeetCode', 'Portfolios']) {
     fireEvent.click(link(page));
     expect(await screen.findByRole('heading', { name: 'Teacher sign-in' })).toBeInTheDocument();
   }

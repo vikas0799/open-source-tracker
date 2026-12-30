@@ -29,6 +29,8 @@ export interface ClassList {
   /** Results still to be read for the first time. */
   waiting: number;
   updated_at: string | null;
+  /** How many questions each site offers. Null until they were counted. */
+  questions: { leetcode: { easy: number; medium: number; hard: number } | null; codeforces: { total: number } | null };
 }
 
 export type ClassEntry = Pick<ClassMember, 'batch' | 'uid' | 'name' | 'campus' | 'github' | 'codeforces' | 'leetcode' | 'portfolio'>;

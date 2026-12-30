@@ -9,7 +9,7 @@ import { ContestsPage } from '../views/ContestsPage';
 import { HackathonsPage } from '../views/HackathonsPage';
 import { HomePage } from '../views/HomePage';
 import { InternshipsPage } from '../views/InternshipsPage';
-import { CodeforcesPage, LeetCodePage, PortfoliosPage } from '../views/LeaderboardPages';
+import { CodeforcesPage, CodingPage, LeetCodePage, PortfoliosPage } from '../views/LeaderboardPages';
 import { OverviewPage } from '../views/OverviewPage';
 import { pageAt, PAGES, pathOf, titleOf } from '../views/pages';
 import { ProgramsPage, ResearchPage } from '../views/ProgramPages';
@@ -20,7 +20,7 @@ import { Assistant } from './Assistant';
 import { Header } from './Header';
 import { SignIn } from './SignIn';
 
-const LEADERBOARDS = ['codeforces', 'leetcode', 'portfolios'];
+const LEADERBOARDS = ['coding', 'codeforces', 'leetcode', 'portfolios'];
 
 export function App({ firstPage = 'home' }: { firstPage?: string }) {
   const [page, setPage] = useState(firstPage);
@@ -120,6 +120,7 @@ export function App({ firstPage = 'home' }: { firstPage?: string }) {
           </div>
         )}
 
+        {isTeacher && showing('coding') && <CodingPage state={classList} />}
         {isTeacher && showing('codeforces') && <CodeforcesPage state={classList} />}
         {isTeacher && showing('leetcode') && <LeetCodePage state={classList} />}
         {isTeacher && showing('portfolios') && <PortfoliosPage state={classList} />}

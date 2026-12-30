@@ -20,6 +20,7 @@ export const NAVIGATION = [
   {
     label: 'Leaderboards',
     pages: [
+      { id: 'coding', label: 'Coding dashboard', about: 'Questions solved on both platforms', teacher: true },
       { id: 'codeforces', label: 'Codeforces', about: 'Contest rating and solved problems', teacher: true },
       { id: 'leetcode', label: 'LeetCode', about: 'Easy, medium and hard problems solved', teacher: true },
       { id: 'portfolios', label: 'Portfolios', about: 'Portfolio sites and coding profiles', teacher: true },

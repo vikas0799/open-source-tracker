@@ -56,17 +56,19 @@ export async function saveClass(entries: z.infer<typeof Entry>[]) {
 }
 
 export async function listClass(): Promise<ClassList> {
-  const [students, [state]] = await Promise.all([
+  const [students, [state], counts] = await Promise.all([
     db.query<ClassMember>(
       `SELECT id, batch, uid, name, campus, github, portfolio, codeforces, codeforces_found, codeforces_rating,
          codeforces_max_rating, codeforces_title, codeforces_solved, leetcode, leetcode_found, leetcode_easy,
          leetcode_medium, leetcode_hard, leetcode_rating, leetcode_rank
        FROM class_members ORDER BY batch, lower(name), id`),
-    db.query<Omit<ClassList, 'students'>>(
+    db.query<Pick<ClassList, 'waiting' | 'updated_at'>>(
       `SELECT count(*) FILTER (WHERE codeforces IS NOT NULL AND (codeforces_checked_at IS NULL OR codeforces_found AND codeforces_solved IS NULL)
            OR leetcode IS NOT NULL AND leetcode_checked_at IS NULL) AS waiting,
          greatest(max(codeforces_checked_at), max(leetcode_checked_at)) AS updated_at
        FROM class_members`),
+    db.query("SELECT name, content FROM feeds WHERE name IN ('leetcode-questions', 'codeforces-questions')"),
   ]);
-  return { students, ...state };
+  const count = (name: string) => counts.find(row => row.name === name)?.content ?? null;
+  return { students, ...state, questions: { leetcode: count('leetcode-questions'), codeforces: count('codeforces-questions') } };
 }

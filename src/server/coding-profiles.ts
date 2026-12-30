@@ -1,5 +1,6 @@
 import { after } from 'next/server';
 import { db, now } from './db';
+import { refreshFeed } from './feeds';
 import { sleep } from './github';
 import { WORK_MS } from './queue';
 
@@ -12,6 +13,8 @@ const BREAK_MS = 2 * MINUTE;
 /** Codeforces allows one request every two seconds. */
 const CODEFORCES_INTERVAL_MS = 2_100;
 const TIMEOUT_MS = 20_000;
+/** The number of questions on a site grows by a few each week. */
+const RECOUNT_MS = 24 * 60 * MINUTE;
 
 type Site = 'codeforces' | 'leetcode';
 
@@ -33,21 +36,33 @@ async function requestJson(url: string, init?: RequestInit) {
   }
 }
 
-/** LeetCode has no documented API. This is the one its own profile pages use. */
+/** LeetCode has no documented API. This is the one its own pages use. */
+const askLeetCode = (query: string, variables = {}) => requestJson('https://leetcode.com/graphql', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', referer: 'https://leetcode.com' },
+  body: JSON.stringify({ query, variables }),
+});
+
+async function countLeetCode() {
+  const { data } = await askLeetCode('{ allQuestionsCount { difficulty count } }');
+  const count = (level: string) => {
+    const found = data?.allQuestionsCount?.find((entry: { difficulty: string }) => entry.difficulty === level)?.count;
+    if (!found) throw new Error(`no count for ${level}`);
+    return found;
+  };
+  return { easy: count('Easy'), medium: count('Medium'), hard: count('Hard') };
+}
+
 async function refreshLeetCode(deadline: number) {
+  await refreshFeed('leetcode-questions', 'LeetCode', RECOUNT_MS, countLeetCode);
   for (;;) {
     const names = await staleNames('leetcode', 40);
     if (!names.length || Date.now() + TIMEOUT_MS > deadline) return;
-    const { data } = await requestJson('https://leetcode.com/graphql', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', referer: 'https://leetcode.com' },
-      body: JSON.stringify({
-        query: `query(${names.map((_, i) => `$n${i}: String!`).join(', ')}) {${names.map((_, i) => `
-          u${i}: matchedUser(username: $n${i}) { submitStatsGlobal { acSubmissionNum { difficulty count } } profile { ranking } }
-          c${i}: userContestRanking(username: $n${i}) { rating }`).join('')} }`,
-        variables: Object.fromEntries(names.map((name, i) => [`n${i}`, name])),
-      }),
-    });
+    const { data } = await askLeetCode(
+      `query(${names.map((_, i) => `$n${i}: String!`).join(', ')}) {${names.map((_, i) => `
+        u${i}: matchedUser(username: $n${i}) { submitStatsGlobal { acSubmissionNum { difficulty count } } profile { ranking } }
+        c${i}: userContestRanking(username: $n${i}) { rating }`).join('')} }`,
+      Object.fromEntries(names.map((name, i) => [`n${i}`, name])));
     if (!data) throw new Error('LeetCode refused the query');
     const rows = names.map((name, i) => {
       const user = data[`u${i}`];
@@ -79,6 +94,11 @@ async function refreshCodeforces(deadline: number) {
     return requestJson(`https://codeforces.com/api/${path}`);
   };
   const outOfTime = () => Date.now() + TIMEOUT_MS + CODEFORCES_INTERVAL_MS > deadline;
+  await refreshFeed('codeforces-questions', 'Codeforces', RECOUNT_MS, async () => {
+    const total = (await ask('problemset.problems')).result?.problems?.length;
+    if (!total) throw new Error('no problems');
+    return { total };
+  });
 
   for (;;) {
     let names = await staleNames('codeforces', 100);

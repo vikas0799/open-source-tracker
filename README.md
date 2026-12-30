@@ -5,7 +5,7 @@ GitTrack helps teachers and mentors follow their students' GitHub pull requests.
 It has more for a class:
 
 - **Home** introduces the mentor and helps students make their first contribution: a practice terminal, live beginner issues, fixes for common Git mistakes and answers to common questions.
-- **Leaderboards** rank each batch on Codeforces and LeetCode, and list the students' portfolios.
+- **Leaderboards** rank each batch on Codeforces, on LeetCode and on both together, and list the students' portfolios.
 - **Opportunities** collects internships, hackathons, contests, open-source programs and research internships.
 - **Resources** links to study material.
 
@@ -125,7 +125,7 @@ TEACHER_PASSWORD='…' npm run import-class -- data/private/class.json https://y
 - Importing again updates students with the same batch and UID. It never removes anyone.
 - Git ignores `data/private/`. Keep files with real names there, because this list is not meant for a public repository.
 
-Results are read again when someone opens a leaderboard and they are more than 10 minutes old. Codeforces allows one request every two seconds, so the first run takes a few minutes for each hundred students. LeetCode has no official API. GitTrack uses the one behind its public profile pages, which can change without notice; the last results then stay visible.
+Results are read again when someone opens a leaderboard and they are more than 10 minutes old. Codeforces allows one request every two seconds, so the first run takes a few minutes for each hundred students. LeetCode has no official API. GitTrack uses the one behind its public profile pages, which can change without notice; the last results then stay visible. The number of questions on each site is read once a day.
 
 ## Opportunities
 

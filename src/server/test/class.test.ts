@@ -23,7 +23,11 @@ beforeEach(async () => {
   requests = [];
   vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
     const url = new URL(input);
+    if (url.pathname.endsWith('/problemset.problems')) return Response.json({ status: 'OK', result: { problems: Array.from({ length: 7 }, () => ({})) } });
     if (url.hostname === 'leetcode.com') {
+      if (String(init!.body).includes('allQuestionsCount')) {
+        return Response.json({ data: { allQuestionsCount: [['All', 9], ['Easy', 4], ['Medium', 3], ['Hard', 2]].map(([difficulty, count]) => ({ difficulty, count })) } });
+      }
       const names = Object.values(JSON.parse(init!.body as string).variables as Record<string, string>);
       requests.push(`leetcode ${names.join()}`);
       return Response.json({ data: Object.fromEntries(names.flatMap((name, i) => [
@@ -124,6 +128,29 @@ it('keeps results through an outage and then leaves the site alone for a while',
   await refresh();
   expect(vi.mocked(fetch).mock.calls).toHaveLength(calls);
   expect((await list()).students[0].leetcode_easy).toBe(5);
+});
+
+it('counts the questions on each site once a day, and carries on when that fails', async () => {
+  leetcode = { asha: [5, 3, 1] };
+  await save({ leetcode: 'asha' });
+  expect((await list()).questions).toEqual({ leetcode: null, codeforces: null });
+  const working = vi.mocked(fetch).getMockImplementation()!;
+  let counted = 0;
+  vi.mocked(fetch).mockImplementation(async (input, init) => {
+    if (String(input).includes('problemset.problems')) return new Response('busy', { status: 503 });
+    if (String(init?.body).includes('allQuestionsCount')) counted++;
+    return working(input, init);
+  });
+  await refresh();
+  await refresh();
+  const { questions, students } = await list();
+  expect(questions).toEqual({ leetcode: { easy: 4, medium: 3, hard: 2 }, codeforces: null });
+  expect(students[0].leetcode_easy).toBe(5);
+  expect(counted).toBe(1);
+  await db.query('UPDATE feeds SET next_check_at = $1', [now(-1000)]);
+  vi.mocked(fetch).mockImplementation(working);
+  await refresh();
+  expect((await list()).questions.codeforces).toEqual({ total: 7 });
 });
 
 it('never asks a site twice at the same time', async () => {

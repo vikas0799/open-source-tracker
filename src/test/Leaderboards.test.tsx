@@ -32,7 +32,7 @@ beforeEach(() => {
     const path = url.split('?')[0];
     if (method !== 'GET') sent.push({ method, path, body: body && JSON.parse(body as string) });
     if (path === '/api/session') return Response.json({ access: 'open' });
-    if (path === '/api/class') return Response.json(method === 'GET' ? { students, waiting: 0, updated_at: null } : { saved: 1 });
+    if (path === '/api/class') return Response.json(method === 'GET' ? { students, waiting: 0, updated_at: '2026-12-30T09:30:00Z', questions: { leetcode: { easy: 983, medium: 2168, hard: 1006 }, codeforces: { total: 11652 } } } : { saved: 1 });
     return Response.json([]);
   }));
   HTMLDialogElement.prototype.showModal = function () { this.open = true; };
@@ -70,6 +70,32 @@ it('ranks LeetCode by total, and marks unknown profiles', async () => {
   expect(screen.queryByText('5,000,001')).toBeNull();
 });
 
+it('adds up both platforms and shows how many questions each one has', async () => {
+  render(<App firstPage="coding" />);
+  await screen.findByText('Asha');
+  // Chitra 100 + 50, Bela 15 + 90, Asha 15 + 50, Deep 3 on Codeforces only.
+  expect(rows().map(row => [row[0], row[1], row.at(-1)])).toEqual([['1', 'Chitra', '150'], ['2', 'Bela', '105'], ['3', 'Asha', '65'], ['4', 'Deep', '3'], ['-', 'Esha', '-']]);
+  expect(screen.getByRole('columnheader', { name: /LeetCode/ })).toHaveTextContent('of 4,157');
+  expect(screen.getByRole('columnheader', { name: /Codeforces/ })).toHaveTextContent('of 11,652');
+  expect(screen.getByRole('columnheader', { name: /Total/ })).toHaveTextContent('of 15,809');
+  click(/^Codeforces/);
+  expect(names()).toEqual(['Bela', 'Chitra', 'Asha', 'Deep', 'Esha']);
+});
+
+it('sorts by any column, and marks which one is used', async () => {
+  render(<App firstPage="leetcode" />);
+  await screen.findByText('Asha');
+  const sorted = () => screen.getAllByRole('columnheader').filter(cell => cell.hasAttribute('aria-sort')).map(cell => [cell.querySelector('button')!.textContent, cell.getAttribute('aria-sort')]);
+  expect(sorted()).toEqual([['Total↓', 'descending']]);
+  click(/^College/);
+  expect(sorted()).toEqual([['College↑', 'ascending']]);
+  expect(names().at(-1)).toBe('Bela');
+  click(/^Hard/);
+  expect(names()[0]).toBe('Bela');
+  click(/^Student/);
+  expect(names()).toEqual(['Asha', 'Bela', 'Chitra', 'Deep', 'Esha']);
+});
+
 it('keeps the year and college while moving between leaderboards', async () => {
   render(<App firstPage="codeforces" />);
   await screen.findByText('Asha');
@@ -87,7 +113,7 @@ it('keeps the year and college while moving between leaderboards', async () => {
 it('shows a dash without a portfolio, and saves an added one', async () => {
   render(<App firstPage="portfolios" />);
   expect(await screen.findByRole('link', { name: 'asha.dev' })).toHaveAttribute('href', 'https://www.asha.dev/');
-  expect(rows().map(row => row[1])).toEqual(['asha.dev', '-', '-', '-', '-']);
+  expect(rows().map(row => row[2])).toEqual(['asha.dev', '-', '-', '-', '-']);
   click('Edit Bela');
   const dialog = within(screen.getByRole('dialog'));
   fireEvent.change(dialog.getByLabelText('Portfolio'), { target: { value: 'https://bela.dev' } });

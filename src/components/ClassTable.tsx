@@ -4,6 +4,7 @@ import type { ClassState } from '../services/useClassList';
 import type { ClassMember } from '../types/class';
 import './class-table.css';
 
+const time = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const YEARS = ['1st', '2nd', '3rd', '4th'];
 
 /** A new academic year starts in July. */
@@ -24,7 +25,23 @@ export interface Column {
   wide?: boolean;
   /** Words line up on the left, numbers on the right. */
   text?: boolean;
+  /** How many questions the site has, shown below the label. */
+  outOf?: number;
+  /** Colors the numbers by difficulty. */
+  tone?: Tone;
 }
+
+type Tone = 'easy' | 'medium' | 'hard';
+
+export interface Total {
+  label: string;
+  value: number | string;
+  note?: string;
+  tone?: Tone;
+}
+
+/** Phones show the college below the name instead. */
+const COLLEGE: Column = { id: 'college', label: 'College', order: 'asc', wide: true, text: true, value: student => student.campus };
 
 interface Props {
   title: string;
@@ -37,7 +54,7 @@ interface Props {
   pending?: (student: ClassMember) => boolean;
   /** Shown under the name. */
   profile?: (student: ClassMember) => ReactNode;
-  totals: (students: ClassMember[]) => [label: string, value: number | string][];
+  totals: (students: ClassMember[]) => Total[];
   sortedBy: string;
   action?: ReactNode;
   onEdit?: (student: ClassMember) => void;
@@ -49,7 +66,7 @@ const compareRanks = (a: number[] | null, b: number[] | null) => {
   return index < 0 ? 0 : b[index] - a[index];
 };
 
-const styles = ({ wide, text }: Column) => [wide && 'wide', text && 'text'].filter(Boolean).join(' ') || undefined;
+const styles = ({ wide, text }: Pick<Column, 'wide' | 'text'>) => [wide && 'wide', text && 'text'].filter(Boolean).join(' ') || undefined;
 
 function compareValues(a: number | string | null, b: number | string | null, order: 'asc' | 'desc') {
   if (a === null || b === null) return Number(a === null) - Number(b === null);
@@ -70,9 +87,10 @@ function download(name: string, rows: unknown[][]) {
   URL.revokeObjectURL(url);
 }
 
-export function ClassTable({ title, about, state, columns, rank, pending, profile, totals, sortedBy, action, onEdit }: Props) {
+export function ClassTable({ title, about, state, columns: results, rank, pending, profile, totals, sortedBy, action, onEdit }: Props) {
   const { list, error, batches, batch, campus } = state;
   const [query, setQuery] = useState('');
+  const columns = useMemo(() => [COLLEGE, ...results], [results]);
   const first = columns.find(column => column.id === sortedBy)!;
   const [sort, setSort] = useState({ id: sortedBy, order: first.order ?? 'desc' });
 
@@ -107,18 +125,19 @@ export function ClassTable({ title, about, state, columns, rank, pending, profil
         || (places.get(a.id) ?? Infinity) - (places.get(b.id) ?? Infinity) || a.name.localeCompare(b.name));
   }, [group, query, sort, columns, places]);
 
-  const heading = (id: string, label: string, order: 'asc' | 'desc', className?: string) => (
-    <th key={id} scope="col" className={className} aria-sort={sort.id === id ? (sort.order === 'asc' ? 'ascending' : 'descending') : undefined}>
+  const heading = ({ id, label, order = 'desc', outOf, ...column }: Omit<Column, 'value' | 'show'>) => (
+    <th key={id} scope="col" className={styles(column)} aria-sort={sort.id === id ? (sort.order === 'asc' ? 'ascending' : 'descending') : undefined}>
       <button onClick={() => setSort({ id, order: sort.id !== id ? order : sort.order === 'asc' ? 'desc' : 'asc' })}>
-        {label}<span aria-hidden>{sort.id === id ? (sort.order === 'asc' ? '↑' : '↓') : ''}</span>
+        {label}<span aria-hidden>{sort.id !== id ? '↕' : sort.order === 'asc' ? '↑' : '↓'}</span>
       </button>
+      {outOf && <small>of {outOf.toLocaleString('en-US')}</small>}
     </th>
   );
 
   function save() {
     download(`${title.toLowerCase()}-${batch}.csv`, [
-      [...(rank ? ['Rank'] : []), 'UID', 'Name', 'Batch', 'College', ...columns.map(column => column.label)],
-      ...rows.map(student => [...(rank ? [places.get(student.id)] : []), student.uid, student.name, student.batch, student.campus,
+      [...(rank ? ['Rank'] : []), 'UID', 'Name', 'Batch', ...columns.map(column => column.label)],
+      ...rows.map(student => [...(rank ? [places.get(student.id)] : []), student.uid, student.name, student.batch,
         ...columns.map(column => column.value(student))]),
     ]);
   }
@@ -128,7 +147,7 @@ export function ClassTable({ title, about, state, columns, rank, pending, profil
       <div className="class-head">
         <div>
           <h1 className="directory-title">{title}</h1>
-          <p>{about}{waiting > 0 && ` Reading profiles, ${waiting} left.`}</p>
+          <p>{about}{waiting > 0 ? ` Reading profiles, ${waiting} left.` : rank && list?.updated_at && ` Updated ${time.format(new Date(list.updated_at))}.`}</p>
         </div>
         {action}
       </div>
@@ -162,8 +181,12 @@ export function ClassTable({ title, about, state, columns, rank, pending, profil
           </div>
 
           <dl className="class-totals">
-            {totals(group).map(([label, value]) => (
-              <div key={label}><dt>{label}</dt><dd>{typeof value === 'number' ? value.toLocaleString('en-US') : value}</dd></div>
+            {totals(group).map(({ label, value, note, tone }) => (
+              <div key={label} data-tone={tone}>
+                <dt>{label}</dt>
+                <dd>{typeof value === 'number' ? value.toLocaleString('en-US') : value}</dd>
+                {note && <dd><small>{note}</small></dd>}
+              </div>
             ))}
           </dl>
 
@@ -171,9 +194,9 @@ export function ClassTable({ title, about, state, columns, rank, pending, profil
             <table>
               <thead>
                 <tr>
-                  {rank && <th scope="col">Rank</th>}
-                  {heading('name', 'Student', 'asc')}
-                  {columns.map(column => heading(column.id, column.label, column.order ?? 'desc', styles(column)))}
+                  {rank && <th scope="col" className="rank">Rank</th>}
+                  {heading({ id: 'name', label: 'Student', order: 'asc' })}
+                  {columns.map(heading)}
                   {onEdit && <th scope="col"><span className="sr-only">Edit</span></th>}
                 </tr>
               </thead>
@@ -187,11 +210,12 @@ export function ClassTable({ title, about, state, columns, rank, pending, profil
                         {student.name}
                         <small>
                           {profile?.(student)}
-                          <span>{[student.campus, batch === 'all' && yearOf(student.batch)].filter(Boolean).join(', ')}</span>
+                          {student.campus && <span className="narrow">{student.campus}</span>}
+                          {batch === 'all' && <span>{yearOf(student.batch)}</span>}
                         </small>
                       </th>
                       {columns.map(column => (
-                        <td key={column.id} className={styles(column)}>
+                        <td key={column.id} className={styles(column)} data-tone={column.tone}>
                           {column.show ? column.show(student) : column.value(student)?.toLocaleString('en-US') ?? '-'}
                         </td>
                       ))}

@@ -2,12 +2,11 @@ import { after } from 'next/server';
 import { z } from 'zod';
 import type { Contest, Hackathon, Job, Opportunities } from '@/types/opportunities';
 import { db, now } from './db';
+import { refreshFeed } from './feeds';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const TIMEOUT_MS = 12_000;
-/** After an error a site is asked again only after this long. */
-const RETRY_MS = 10 * 60_000;
 
 const TECH = /\b(engineer(ing)?|developer|software|programmer|front[- ]?end|back[- ]?end|full[- ]?stack|devops|sre|data|machine learning|ml|ai|genai|mobile|android|ios|qa|testing|tester|web|cloud|security|cyber\w*|python|java(script)?|typescript|react|node(\.js)?|golang|rust|flutter|robotics|ui|ux|technical|technology|it)\b/i;
 const OTHER_FIELD = /\b(mechanical|manufacturing|civil|electrical|chemical|sales|marketing|recruit\w*|account(s|ing|ant)?|finance|legal|teacher|tutor|writers?|copywriter|content)\b/i;
@@ -131,22 +130,7 @@ const SOURCES: Record<string, { name: string; keep: number; read: () => Promise<
   leetcode: { name: 'LeetCode', keep: HOUR, read: leetcode },
 };
 
-/** Reads one site and stores its entries. A failure keeps the stored ones. */
-async function refresh(key: string) {
-  const { name, keep, read } = SOURCES[key];
-  // Only the first of several simultaneous requests gets a row back.
-  const [turn] = await db.query(
-    `INSERT INTO feeds AS f (name, next_check_at) VALUES ($1, $2)
-     ON CONFLICT (name) DO UPDATE SET next_check_at = excluded.next_check_at WHERE f.next_check_at <= $3 RETURNING name`,
-    [key, now(RETRY_MS), now()]);
-  if (!turn) return;
-  try {
-    const content = await read();
-    await db.query('UPDATE feeds SET content = $2, next_check_at = $3 WHERE name = $1', [key, JSON.stringify(content), now(keep)]);
-  } catch (error) {
-    console.warn(`Could not read opportunities from ${name}:`, (error as Error).message);
-  }
-}
+const refresh = (key: string) => refreshFeed(key, SOURCES[key].name, SOURCES[key].keep, SOURCES[key].read);
 
 const readFeeds = async () => new Map((await db.query<{ name: string; content: Partial<Opportunities> | null; due: boolean }>(
   'SELECT name, content, next_check_at <= $1 AS due FROM feeds', [now()])).map(row => [row.name, row]));
