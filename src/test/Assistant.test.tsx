@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 async function open() {
-  fireEvent.click(screen.getByRole('button', { name: 'Open GitTrack assistant' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Open CampusMerge assistant' }));
   return screen.findByRole('textbox', { name: 'Ask a question' });
 }
 
@@ -19,7 +19,7 @@ it('loads on demand, links to profiles, and leaves the dashboard cache alone', a
   const fetcher = vi.fn()
     .mockResolvedValueOnce(Response.json([]))
     .mockResolvedValueOnce(Response.json({
-      answer: 'Top students', source: 'GitTrack', rows: [{ student_id: 8, label: '@alex', value: '4 PRs' }],
+      answer: 'Top students', source: 'CampusMerge', rows: [{ student_id: 8, label: '@alex', value: '4 PRs' }],
     }));
   vi.stubGlobal('fetch', fetcher);
   render(<Assistant studentId={null} onSelect={select} />);

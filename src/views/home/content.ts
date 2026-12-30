@@ -122,5 +122,5 @@ export const QUESTIONS = [
   ['Can I use AI to write my pull request?', 'Read the project’s contribution guide first. Some projects ask you to disclose AI use and some do not accept it. Use it to understand the code, run the tests yourself, and only submit changes you can explain line by line.'],
   ['What if nobody reviews it?', 'Reviews can take days or weeks because many maintainers are volunteers. After about a week, one polite comment is fine. Meanwhile, start on another issue.'],
   ['What if my pull request is closed?', 'It happens to every contributor. Read the reason, ask one specific question if it isn’t clear, and use the answer in your next attempt.'],
-  ['How does GitTrack see my work?', 'Your teacher adds your GitHub username. GitTrack then reads your public pull requests and shows which were merged, are still open or were closed.'],
+  ['How does CampusMerge see my work?', 'Your teacher adds your GitHub username. CampusMerge then reads your public pull requests and shows which were merged, are still open or were closed.'],
 ];

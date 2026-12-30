@@ -11,7 +11,7 @@ async function search<T>(kind: 'repositories' | 'issues', params: Record<string,
   const token = config.githubToken;
   const response = await fetch(`${config.githubApiUrl}/search/${kind}?${new URLSearchParams(params)}`, {
     headers: {
-      accept: 'application/vnd.github+json', 'user-agent': 'GitTrack',
+      accept: 'application/vnd.github+json', 'user-agent': 'CampusMerge',
       ...(token && { authorization: `Bearer ${token}` }),
     },
     next: { revalidate: CACHE_SECONDS },

@@ -60,7 +60,7 @@ export const GET = route(async request => {
   return new Response(stream, {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename=gittrack_contributions_${stamp}.csv`,
+      'Content-Disposition': `attachment; filename=campusmerge_contributions_${stamp}.csv`,
       'Cache-Control': 'no-cache',
     },
   });

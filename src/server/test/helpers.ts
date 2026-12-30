@@ -105,7 +105,7 @@ type Handler = (request: NextRequest, context: { params: Promise<Record<string, 
 export async function call(handler: Handler, path: string, { params = {}, body, ...init }: {
   params?: Record<string, string | number>; body?: unknown; method?: string; headers?: Record<string, string>;
 } = {}) {
-  const request = new NextRequest(`http://gittrack.test/api${path}`, {
+  const request = new NextRequest(`http://campusmerge.test/api${path}`, {
     ...init, ...(body !== undefined && { method: init.method ?? 'POST', body: JSON.stringify(body) }),
   });
   const response = await handler(request, {

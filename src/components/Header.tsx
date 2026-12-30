@@ -50,9 +50,9 @@ export function Header({ currentPage, onSelectPage, onSignOut }: HeaderProps) {
   return (
     <header ref={header} className="topbar sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
-        <a className="brand" aria-label="GitTrack home" href="/" onClick={event => open(event, 'home')}>
-          <img src="/gittrack.svg" alt="" width="36" height="36" />
-          <span>GitTrack</span>
+        <a className="brand" aria-label="CampusMerge home" href="/" onClick={event => open(event, 'home')}>
+          <img src="/campusmerge.svg" alt="" width="36" height="36" />
+          <span>CampusMerge</span>
         </a>
         <button className="nav-toggle" aria-expanded={expanded} aria-controls="navigation" onClick={() => setExpanded(!expanded)}>
           {expanded ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />} Menu

@@ -25,7 +25,7 @@ export class ApiError extends Error {
 }
 
 /** Sent to `window` when the server no longer accepts the sign-in, or the teacher signs out. */
-export const SIGNED_OUT = 'gittrack:signed-out';
+export const SIGNED_OUT = 'campusmerge:signed-out';
 
 export const SLOW_START_MESSAGE = 'Still loading. The database may be waking up.';
 const CACHE_TTL_MS = 30_000;

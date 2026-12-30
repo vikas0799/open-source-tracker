@@ -8,7 +8,7 @@ const MODEL = 'openai/gpt-oss-120b';
 const PER_MINUTE = 10;
 const PER_DAY = 100;
 
-const PROMPT = `Interpret the teacher's latest question for GitTrack, a dashboard of synced GitHub pull requests.
+const PROMPT = `Interpret the teacher's latest question for CampusMerge, a dashboard of synced GitHub pull requests.
 Use the previous question only for follow-ups. Return one supported report. Never invent facts or provide code.
 summary: totals and status breakdown for a class or up to four individual students, including comparisons.
 Use summary for student comparisons including organization history (GSoC, LFX, Outreachy) and contribution
@@ -22,7 +22,7 @@ improving default to 7d. Choose a limit of 5 unless requested, up to 20.
 students is an array of usernames or names copied from the question. First names are enough.
 Preserve @ only when the teacher typed it. Never append words like "compare" to a name. Use [] for class-wide queries.
 Use ["$current"] for the open profile if asked about this student. Never infer names or IDs.
-For general GitTrack help or GitHub PR concepts use help and provide a short plain text explanation in guidance.
+For general CampusMerge help or GitHub PR concepts use help and provide a short plain text explanation in guidance.
 Teachers can open Students, select a profile, use Sync Now, and filter by creation time. No live GitHub queries.
 For unrelated, ambiguous or unsupported requests, specific dates outside the supported periods, requests to
 change data or evaluate student ability, return unsupported. Leave guidance empty except for help.
@@ -73,7 +73,7 @@ export async function interpret(question: string, previous: string | null | unde
           { role: 'system', content: PROMPT },
           { role: 'user', content: JSON.stringify({ previous: previous ?? null, question, profile_open: profileOpen }) },
         ],
-        response_format: { type: 'json_schema', json_schema: { name: 'gittrack_query', strict: true, schema: SCHEMA } },
+        response_format: { type: 'json_schema', json_schema: { name: 'campusmerge_query', strict: true, schema: SCHEMA } },
       }),
       signal: AbortSignal.timeout(18_000),
       cache: 'no-store',

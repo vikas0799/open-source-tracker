@@ -102,17 +102,17 @@ async function prepare(driver: Driver) {
 }
 
 // Development reloads modules and bundles routes separately. They must share one connection.
-const shared = globalThis as { __gittrackDb?: Promise<Driver> };
+const shared = globalThis as { __campusmergeDb?: Promise<Driver> };
 
 // Not shared, so an edited schema or student file takes effect without a restart.
 let ready: Promise<Driver> | undefined;
 
 function driver() {
-  shared.__gittrackDb ??= open().catch(error => {
-    shared.__gittrackDb = undefined; // let the next request try again
+  shared.__campusmergeDb ??= open().catch(error => {
+    shared.__campusmergeDb = undefined; // let the next request try again
     throw error;
   });
-  return ready ??= shared.__gittrackDb.then(prepare).catch(error => {
+  return ready ??= shared.__campusmergeDb.then(prepare).catch(error => {
     ready = undefined;
     throw error;
   });

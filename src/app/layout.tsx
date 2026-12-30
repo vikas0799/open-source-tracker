@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'GitTrack — First pull requests and student progress',
-  icons: { icon: { url: '/gittrack.svg', type: 'image/svg+xml' } },
+  title: 'CampusMerge — First pull requests and student progress',
+  icons: { icon: { url: '/campusmerge.svg', type: 'image/svg+xml' } },
   // Made for one class, so it stays out of search results.
   robots: { index: false, follow: false },
 };

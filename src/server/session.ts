@@ -4,7 +4,7 @@ import type { Session } from '@/types/session';
 import { config } from './config';
 import { HttpError } from './http-error';
 
-const COOKIE = 'gittrack_session';
+const COOKIE = 'campusmerge_session';
 const LIFETIME_SECONDS = 30 * 86_400;
 const MIN_LENGTH = 12;
 
@@ -18,7 +18,7 @@ export function sameSecret(received: string, expected: string) {
 
 /** Signed with the password itself, so changing the password signs everyone out. */
 const sign = (expires: string) =>
-  createHmac('sha256', config.teacherPassword).update(`gittrack-session:${expires}`).digest('base64url');
+  createHmac('sha256', config.teacherPassword).update(`campusmerge-session:${expires}`).digest('base64url');
 
 function signedIn(request: NextRequest) {
   const [expires, signature = ''] = (request.cookies.get(COOKIE)?.value ?? '').split('.');

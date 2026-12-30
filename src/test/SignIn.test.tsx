@@ -43,7 +43,7 @@ afterEach(() => {
 
 const button = (name: string) => screen.getByRole('button', { name });
 const link = (name: string) => screen.getByRole('link', { name });
-const assistant = () => screen.queryByRole('button', { name: 'Open GitTrack assistant' });
+const assistant = () => screen.queryByRole('button', { name: 'Open CampusMerge assistant' });
 async function enter(password: string) {
   fireEvent.change(await screen.findByLabelText('Password'), { target: { value: password } });
   fireEvent.click(button('Sign in'));

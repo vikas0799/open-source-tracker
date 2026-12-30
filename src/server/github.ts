@@ -128,7 +128,7 @@ export class GitHubClient {
     return {
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
-      'User-Agent': 'GitTrack-Student-Tracker/2.0',
+      'User-Agent': 'CampusMerge-Student-Tracker/2.0',
       ...(this.token && { Authorization: `Bearer ${this.token}` }),
     };
   }

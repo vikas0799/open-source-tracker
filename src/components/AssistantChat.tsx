@@ -80,7 +80,7 @@ export default function AssistantChat({ open, onClose, studentId, onSelect }: Ch
       result = { ...turn, response };
     } catch (err) {
       const error = controller.signal.aborted ? 'Request stopped. You can try again.'
-        : err instanceof ApiError && err.status === 404 ? 'Deploy the updated GitTrack backend to enable chat.'
+        : err instanceof ApiError && err.status === 404 ? 'Deploy the updated CampusMerge backend to enable chat.'
         : err instanceof ApiError && [429, 502, 503, 504].includes(err.status) ? err.message
         : 'Couldn’t reach the assistant. Please try again.';
       result = { ...turn, error };
@@ -101,14 +101,14 @@ export default function AssistantChat({ open, onClose, studentId, onSelect }: Ch
 
   if (!open) return null;
   return (
-    <section role="dialog" aria-label="Ask GitTrack" onKeyDown={e => { if (e.key === 'Escape') onClose(); }}
+    <section role="dialog" aria-label="Ask CampusMerge" onKeyDown={e => { if (e.key === 'Escape') onClose(); }}
       className="fixed bottom-3 right-3 z-[45] flex flex-col overflow-hidden rounded-2xl border border-[#d3deee] bg-white text-[#122749] shadow-[0_16px_60px_-12px_rgba(6,43,32,.3)] sm:bottom-6 sm:right-6"
       style={{ height: expanded ? 'min(860px, calc(100dvh - 48px))' : 'min(612px, calc(100dvh - 48px))',
         width: expanded ? 'min(690px, calc(100vw - 24px))' : 'min(400px, calc(100vw - 24px))' }}>
       <header className="flex items-center gap-3 bg-[#0c254d] px-4 py-3 text-white">
         <div className="[&_.gt-robot]:text-[43px]"><Bot /></div>
         <div className="flex-1">
-          <h2 className="text-base font-bold tracking-tight">Ask GitTrack</h2>
+          <h2 className="text-base font-bold tracking-tight">Ask CampusMerge</h2>
           <p className="text-xs text-[#b5d0fc]">{studentId ? 'Student profile' : 'Class overview'}</p>
         </div>
         {turns.length > 0 && (

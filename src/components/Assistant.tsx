@@ -44,12 +44,12 @@ export function Assistant({ studentId, onSelect }: { studentId: number | null; o
     requestAnimationFrame(() => launcher.current?.focus({ preventScroll: true }));
   }
   return (
-    <aside aria-label="GitTrack assistant">
+    <aside aria-label="CampusMerge assistant">
       <button ref={launcher} type="button" className="gt-launcher group" hidden={open}
-        aria-label="Open GitTrack assistant" aria-expanded={open} aria-haspopup="dialog"
+        aria-label="Open CampusMerge assistant" aria-expanded={open} aria-haspopup="dialog"
         onClick={() => { setOpen(true); setVisited(true); }}>
         <span className="absolute right-full top-1/2 mr-2 -translate-y-1/2 whitespace-nowrap rounded-xl bg-[#0d2c5f] px-3 py-2 text-sm font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 pointer-events-none">
-          Ask GitTrack
+          Ask CampusMerge
         </span>
         <Bot />
       </button>

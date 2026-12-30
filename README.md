@@ -1,6 +1,6 @@
-# GitTrack
+# CampusMerge
 
-GitTrack helps teachers and mentors follow their students' GitHub pull requests. It finds every public pull request a student has opened, shows whether it was merged, is still open or was closed, and offers charts, rankings, comparisons and a CSV export.
+CampusMerge helps teachers and mentors follow their students' GitHub pull requests. It finds every public pull request a student has opened, shows whether it was merged, is still open or was closed, and offers charts, rankings, comparisons and a CSV export.
 
 It has more for a class:
 
@@ -75,7 +75,7 @@ If you also turn on Vercel's Deployment Protection for your production address, 
 
 Open the robot in the corner. The quick questions and student comparisons, such as `Alex vs Sam last 7 days`, need no extra setup.
 
-Other typed questions need a [Groq API key](https://console.groq.com/keys). GitTrack sends Groq the question, the previous question and whether a student profile is open. It never sends student records or results, but names typed into a question are included. Groq only chooses a report. GitTrack then runs it on your own database. Typed questions are limited to 10 a minute and 100 a day.
+Other typed questions need a [Groq API key](https://console.groq.com/keys). CampusMerge sends Groq the question, the previous question and whether a student profile is open. It never sends student records or results, but names typed into a question are included. Groq only chooses a report. CampusMerge then runs it on your own database. Typed questions are limited to 10 a minute and 100 a day.
 
 ### Contribution score
 
@@ -125,7 +125,7 @@ TEACHER_PASSWORD='…' npm run import-class -- data/private/class.json https://y
 - Importing again updates students with the same batch and UID. It never removes anyone.
 - Git ignores `data/private/`. Keep files with real names there, because this list is not meant for a public repository.
 
-Results are read again when someone opens a leaderboard and they are more than 10 minutes old. Codeforces allows one request every two seconds, so the first run takes a few minutes for each hundred students. LeetCode has no official API. GitTrack uses the one behind its public profile pages, which can change without notice; the last results then stay visible. The number of questions on each site is read once a day.
+Results are read again when someone opens a leaderboard and they are more than 10 minutes old. Codeforces allows one request every two seconds, so the first run takes a few minutes for each hundred students. LeetCode has no official API. CampusMerge uses the one behind its public profile pages, which can change without notice; the last results then stay visible. The number of questions on each site is read once a day.
 
 ## Opportunities
 

@@ -44,7 +44,7 @@ it('gives every page its own address, and follows the back button', async () => 
   fireEvent.click(link('Hackathons'));
   expect(window.location.pathname).toBe('/hackathons');
   expect(screen.getByRole('heading', { level: 1, name: 'Hackathons' })).toBeInTheDocument();
-  await waitFor(() => expect(document.title).toBe('Hackathons | GitTrack'));
+  await waitFor(() => expect(document.title).toBe('Hackathons | CampusMerge'));
   fireEvent.click(link('Resources'));
   await act(async () => {
     window.history.back();

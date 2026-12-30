@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { GET } from '@/app/api/issues/route';
 
 const call = (language: string) => GET(
-  new NextRequest(`https://gittrack.test/api/issues?language=${encodeURIComponent(language)}`), { params: Promise.resolve({}) });
+  new NextRequest(`https://campusmerge.test/api/issues?language=${encodeURIComponent(language)}`), { params: Promise.resolve({}) });
 
 const issue = (repository: string, number: number, title = `Issue ${number}`) => ({
   html_url: `https://github.com/${repository}/issues/${number}`, title, comments: 1, updated_at: '2026-12-29T10:00:00Z',

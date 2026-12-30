@@ -44,4 +44,4 @@ export const PAGES: PageInfo[] = NAVIGATION.flatMap((entry): PageInfo[] => 'page
 export const pathOf = (id: string) => (id === 'home' ? '/' : `/${id}`);
 export const pageAt = (path: string) => PAGES.find(page => page.id === path.split('/')[1])?.id ?? 'home';
 export const titleOf = (id: string) =>
-  id === 'home' ? 'GitTrack: first pull requests and student progress' : `${PAGES.find(page => page.id === id)?.label} | GitTrack`;
+  id === 'home' ? 'CampusMerge: first pull requests and student progress' : `${PAGES.find(page => page.id === id)?.label} | CampusMerge`;

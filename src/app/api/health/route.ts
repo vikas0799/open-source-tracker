@@ -15,6 +15,6 @@ export const GET = route(async () => {
   }
   return {
     status: database === 'ok' ? 'ok' : 'degraded', timestamp: new Date().toISOString(), database,
-    service: 'GitTrack API', version: '2.0.0',
+    service: 'CampusMerge API', version: '2.0.0',
   };
 }, 'everyone');

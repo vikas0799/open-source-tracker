@@ -11,7 +11,7 @@ const Question = z.strictObject({
 
 export const POST = route(async request => {
   const { question, previous, student_id: studentId } = await readBody(request, Question);
-  let source = 'GitTrack';
+  let source = 'CampusMerge';
   let plan = shortcut(question);
   if (!plan) {
     plan = await interpret(question, previous, Boolean(studentId));

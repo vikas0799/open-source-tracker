@@ -16,7 +16,7 @@ beforeEach(async () => {
 
 /** Signs in and returns the cookie a browser would send back. */
 async function signIn(password = PASSWORD, address = '203.0.113.5') {
-  const response = await session.POST(new NextRequest('https://gittrack.test/api/session', {
+  const response = await session.POST(new NextRequest('https://campusmerge.test/api/session', {
     method: 'POST', body: JSON.stringify({ password }), headers: { 'x-real-ip': address },
   }), { params: Promise.resolve({}) });
   const header = response.headers.get('set-cookie') ?? '';
@@ -56,8 +56,8 @@ it('opens the student pages after signing in and closes them after signing out',
   expect(header).not.toContain(PASSWORD);
   expect(await status(students.GET, cookie)).toBe(200);
   expect((await call(session.GET, '/session', { headers: { cookie } })).json).toEqual({ access: 'signed-in' });
-  const left = await session.DELETE(new NextRequest('https://gittrack.test/api/session', { method: 'DELETE' }), { params: Promise.resolve({}) });
-  expect(left.headers.get('set-cookie')).toMatch(/^gittrack_session=;.*Max-Age=0/i);
+  const left = await session.DELETE(new NextRequest('https://campusmerge.test/api/session', { method: 'DELETE' }), { params: Promise.resolve({}) });
+  expect(left.headers.get('set-cookie')).toMatch(/^campusmerge_session=;.*Max-Age=0/i);
 });
 
 it('rejects changed, expired and outdated cookies', async () => {

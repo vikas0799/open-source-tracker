@@ -33,7 +33,7 @@ it('does not bring back a deleted student, but adds later additions to the file'
 });
 
 it('resumes waiting syncs when the Students page asks for their status', async () => {
-  const get = () => syncStatus(new NextRequest('https://gittrack.test/api/sync-status'), { params: Promise.resolve({}) });
+  const get = () => syncStatus(new NextRequest('https://campusmerge.test/api/sync-status'), { params: Promise.resolve({}) });
   await get();
   expect(background).toHaveLength(0);
   await importRoster(db, [{ name: 'Asha', github_username: 'asha' }]);
