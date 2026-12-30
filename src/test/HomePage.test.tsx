@@ -72,6 +72,7 @@ it('shows class totals only when there are some, and introduces the mentor witho
   const mentor = screen.getByRole('region', { name: 'Vikas Patel' });
   expect(within(mentor).getByAltText('Portrait of Vikas Patel')).toHaveAttribute('src', '/vikas-patel.jpg');
   expect(mentor).toHaveTextContent('Ex-Infosys');
+  expect(mentor).toHaveTextContent('Cloud, DevOps and system design');
   expect(mentor).not.toHaveTextContent(/bitwise|founder/i);
   cleanup();
   invalidateApiCache();

@@ -6,6 +6,7 @@ export const MENTOR = {
     '5+ years of industry experience, Ex-Infosys',
     'Has taught at Chitkara University, LPU and Chandigarh University',
     'Full stack, Linux, DBMS, operating systems and computer networks',
+    'Cloud, DevOps and system design',
   ],
 };
 

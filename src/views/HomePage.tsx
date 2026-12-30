@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, ExternalLink, GraduationCap, Laptop } from 'lucide-react';
+import { ArrowRight, BookOpen, Cloud, ExternalLink, GraduationCap, Laptop } from 'lucide-react';
 import { BranchScene } from '../components/BranchScene';
 import { api } from '../services/api';
 import type { DashboardCards } from '../types';
@@ -9,7 +9,7 @@ import { RescueGuide } from './home/RescueGuide';
 import { MENTOR, PROGRAMS, PROJECTS, QUESTIONS, STARTING_POINTS } from './home/content';
 import './home/home.css';
 
-const FACT_ICONS = [Laptop, GraduationCap, BookOpen];
+const FACT_ICONS = [Laptop, GraduationCap, BookOpen, Cloud];
 
 export function HomePage({ active, revision, onShowProgress }: {
   active: boolean;
