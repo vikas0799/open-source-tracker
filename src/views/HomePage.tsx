@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowRight, BookOpen, ExternalLink, GraduationCap, Laptop } from 'lucide-react';
 import { BranchScene } from '../components/BranchScene';
 import { api } from '../services/api';
 import type { DashboardCards } from '../types';
@@ -9,10 +9,11 @@ import { RescueGuide } from './home/RescueGuide';
 import { MENTOR, PROGRAMS, PROJECTS, QUESTIONS, STARTING_POINTS } from './home/content';
 import './home/home.css';
 
-export function HomePage({ active, revision, onOpenMentor, onShowProgress }: {
+const FACT_ICONS = [Laptop, GraduationCap, BookOpen];
+
+export function HomePage({ active, revision, onShowProgress }: {
   active: boolean;
   revision: number;
-  onOpenMentor: () => void;
   /** Absent for visitors who cannot open the student pages. */
   onShowProgress?: () => void;
 }) {
@@ -61,6 +62,20 @@ export function HomePage({ active, revision, onOpenMentor, onShowProgress }: {
         </div>
       </section>
 
+      <section className="home-mentor" aria-labelledby="mentor-title">
+        <img src={MENTOR.photo} alt={`Portrait of ${MENTOR.name}`} width="136" height="136" />
+        <div>
+          <p>Your mentor</p>
+          <h2 id="mentor-title">{MENTOR.name}</h2>
+        </div>
+        <ul>
+          {MENTOR.facts.map((fact, index) => {
+            const Icon = FACT_ICONS[index % FACT_ICONS.length];
+            return <li key={fact}><Icon aria-hidden />{fact}</li>;
+          })}
+        </ul>
+      </section>
+
       <section id="practice" aria-labelledby="practice-title">
         <h2 id="practice-title">How open source actually works</h2>
         <p className="home-lead">You never edit the original project. You change your own copy, then ask the maintainers to include your work. Try it from start to finish.</p>
@@ -99,15 +114,6 @@ export function HomePage({ active, revision, onOpenMentor, onShowProgress }: {
           </tbody>
         </table>
         <p className="home-more">Checked in December 2026. Dates and rules can change, so confirm them on the official site.</p>
-      </section>
-
-      <section className="home-mentor" aria-labelledby="mentor-title">
-        <img src={MENTOR.photo} alt="" width="120" height="120" loading="lazy" />
-        <div>
-          <p>Your mentor</p>
-          <h2 id="mentor-title">{MENTOR.name}</h2>
-          <button className="home-button" onClick={onOpenMentor}>View profile</button>
-        </div>
       </section>
 
       <section aria-labelledby="projects-title">

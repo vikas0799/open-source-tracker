@@ -10,7 +10,6 @@ import { HackathonsPage } from '../views/HackathonsPage';
 import { HomePage } from '../views/HomePage';
 import { InternshipsPage } from '../views/InternshipsPage';
 import { CodeforcesPage, LeetCodePage, PortfoliosPage } from '../views/LeaderboardPages';
-import { MentorPage } from '../views/MentorPage';
 import { OverviewPage } from '../views/OverviewPage';
 import { pageAt, PAGES, pathOf, titleOf } from '../views/pages';
 import { ProgramsPage, ResearchPage } from '../views/ProgramPages';
@@ -103,7 +102,7 @@ export function App({ firstPage = 'home' }: { firstPage?: string }) {
 
         {visited.includes('home') && (
           <div className={showing('home') ? '' : 'hidden'}>
-            <HomePage revision={sync.revision} active={showing('home')} onOpenMentor={() => navigate('mentor')}
+            <HomePage revision={sync.revision} active={showing('home')}
               onShowProgress={isTeacher ? () => navigate('overview') : undefined} />
           </div>
         )}
@@ -131,7 +130,6 @@ export function App({ firstPage = 'home' }: { firstPage?: string }) {
         {showing('programs') && <ProgramsPage />}
         {showing('research') && <ResearchPage />}
         {showing('resources') && <ResourcesPage />}
-        {showing('mentor') && <MentorPage />}
       </main>
       {isTeacher && (
         // It answers questions about pull requests. Elsewhere it only covers the lists.

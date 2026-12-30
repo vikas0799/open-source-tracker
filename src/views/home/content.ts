@@ -1,4 +1,4 @@
-/** The Mentor page, and the short version on the Home page. */
+/** The mentor section on the Home page. */
 export const MENTOR = {
   name: 'Vikas Patel',
   photo: '/vikas-patel.jpg',

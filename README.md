@@ -4,10 +4,10 @@ GitTrack helps teachers and mentors follow their students' GitHub pull requests.
 
 It has more for a class:
 
-- **Home** helps students make their first contribution: a practice terminal, live beginner issues, fixes for common Git mistakes and answers to common questions.
+- **Home** introduces the mentor and helps students make their first contribution: a practice terminal, live beginner issues, fixes for common Git mistakes and answers to common questions.
 - **Leaderboards** rank each batch on Codeforces and LeetCode, and list the students' portfolios.
 - **Opportunities** collects internships, hackathons, contests, open-source programs and research internships.
-- **Resources** links to study material, and **Mentor** introduces the teacher.
+- **Resources** links to study material.
 
 It is one Next.js app: the pages, the API and the background sync all deploy together on Vercel, with a PostgreSQL database.
 
@@ -44,7 +44,7 @@ Add a `GITHUB_TOKEN` to `.env.local` for real use. GitHub allows far fewer reque
 
 ### Who can see what
 
-- **Home**, **Opportunities**, **Resources** and **Mentor** are open to everyone. Home shows the class totals, without names.
+- **Home**, **Opportunities** and **Resources** are open to everyone. Home shows the class totals, without names.
 - **Pull requests**, **Leaderboards**, the assistant and their API need the teacher's password.
 
 Set `TEACHER_PASSWORD` to at least 12 characters. A sign-in lasts 30 days, and changing the password signs everyone out. After 10 wrong passwords in 15 minutes, further attempts from the same address are refused.
@@ -133,7 +133,7 @@ Internships, jobs, hackathons and contests are live. They come from [Himalayas](
 
 Programs, research internships and links are in `src/views/opportunities/content.ts`. Check their dates on the official sites each December.
 
-## Home and Mentor pages
+## Home page
 
 The text, links and mentor profile are in `src/views/home/content.ts`, and the photo is `public/vikas-patel.jpg`. Program dates change every year, so check them on the official sites each December.
 

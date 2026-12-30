@@ -45,7 +45,7 @@ it('gives every page its own address, and follows the back button', async () => 
   expect(window.location.pathname).toBe('/hackathons');
   expect(screen.getByRole('heading', { level: 1, name: 'Hackathons' })).toBeInTheDocument();
   await waitFor(() => expect(document.title).toBe('Hackathons | GitTrack'));
-  fireEvent.click(link('Mentor'));
+  fireEvent.click(link('Resources'));
   await act(async () => {
     window.history.back();
     await new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }));
@@ -111,11 +111,4 @@ it('keeps the links to other sites when the live list fails, and recovers', asyn
   opportunities = () => Response.json(lists);
   fireEvent.click(group('Try again'));
   expect(await screen.findByText('Software Intern')).toBeInTheDocument();
-});
-
-it('shows the mentor with a photo, and no company', () => {
-  render(<App firstPage="mentor" />);
-  expect(screen.getByRole('heading', { level: 1, name: 'Vikas Patel' })).toBeInTheDocument();
-  expect(screen.getByAltText('Portrait of Vikas Patel')).toHaveAttribute('src', '/vikas-patel.jpg');
-  expect(screen.getByRole('main')).not.toHaveTextContent(/bitwise|founder/i);
 });

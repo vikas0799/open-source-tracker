@@ -36,7 +36,6 @@ export const NAVIGATION = [
     ],
   },
   { id: 'resources', label: 'Resources' },
-  { id: 'mentor', label: 'Mentor' },
 ] satisfies (PageInfo | { label: string; pages: PageInfo[] })[];
 
 export const PAGES: PageInfo[] = NAVIGATION.flatMap((entry): PageInfo[] => 'pages' in entry ? entry.pages! : [entry as PageInfo]);

@@ -8,7 +8,6 @@ const issue = {
   comments: 2, updated_at: '2026-12-29T10:00:00Z',
 };
 let respond: (url: string) => Response;
-const openMentor = vi.fn();
 
 beforeEach(() => {
   respond = url => Response.json(url.includes('/issues') ? [issue] : { total_students: 12, total_prs: 340, merged_prs: 210 });
@@ -20,7 +19,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const open = () => render(<HomePage active revision={0} onOpenMentor={openMentor} onShowProgress={() => undefined} />);
+const open = () => render(<HomePage active revision={0} onShowProgress={() => undefined} />);
 const type = (command: string) => {
   fireEvent.change(screen.getByLabelText('Command'), { target: { value: command } });
   fireEvent.click(screen.getByRole('button', { name: 'Run' }));
@@ -67,11 +66,13 @@ it('shows live issues, and recovers when GitHub does not answer', async () => {
   expect((await screen.findByText(issue.title)).closest('a')).toHaveAttribute('href', issue.url);
 });
 
-it('shows class totals only when there are some, and leads to the mentor’s profile', async () => {
+it('shows class totals only when there are some, and introduces the mentor without a company', async () => {
   open();
   expect(await screen.findByText('340')).toBeInTheDocument();
-  fireEvent.click(within(screen.getByRole('region', { name: 'Vikas Patel' })).getByRole('button', { name: 'View profile' }));
-  expect(openMentor).toHaveBeenCalled();
+  const mentor = screen.getByRole('region', { name: 'Vikas Patel' });
+  expect(within(mentor).getByAltText('Portrait of Vikas Patel')).toHaveAttribute('src', '/vikas-patel.jpg');
+  expect(mentor).toHaveTextContent('Ex-Infosys');
+  expect(mentor).not.toHaveTextContent(/bitwise|founder/i);
   cleanup();
   invalidateApiCache();
   respond = url => Response.json(url.includes('/issues') ? [issue] : { total_students: 0, total_prs: 0, merged_prs: 0 });
